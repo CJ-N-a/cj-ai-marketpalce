@@ -4,6 +4,30 @@
   "owner": { "name": "CJ" },
   "plugins": [
     {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "description": "Spec Driven Development: specify, plan, implement, and verify a change",
+      "keywords": ["sdd", "spec", "plan", "workflow", "retrospective"]
+    },
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "description": "Engineering skills for React, Next.js, Fastify, architecture, testing, security, and diagrams",
+      "keywords": ["react", "nextjs", "fastify", "architecture", "testing", "security"]
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "description": "Read-only research agent that answers questions about a codebase or external documentation with evidence",
+      "keywords": ["research", "documentation"]
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review",
+      "description": "Read-only agent that checks a change against the project's documented architecture rules",
+      "keywords": ["architecture", "review"]
+    },
+    {
       "name": "example-plugin",
       "source": "./plugins/example-plugin",
       "description": "Starter template for checking installation; replace it with your own plugin"

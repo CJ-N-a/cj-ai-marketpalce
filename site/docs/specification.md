@@ -200,14 +200,15 @@ site/
     components/
     pages/
     styles/
-    site.ts      # addresses and labels
+    translations.ts  # every text of the interface
+    site.ts          # addresses and commands
   tests/
     fixtures/
 ```
 
 ### Publishing
 
-- **Pull request:** the existing `check.sh`, plus site tests and build.
+- **Pull request:** three separate checks: `Harness checks` (`check.sh`), `Site tests`, and `Site build`.
 - **Push to `main`:** checks, tests, build, then deploy to Pages. If any step fails, the previous version of the site stays online.
 - A rollback made with `scripts/rollback.sh` reaches the site the same way, when its PR is merged.
 - The build checks out the full git history, which the updated dates need.

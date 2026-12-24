@@ -2,8 +2,9 @@
 import { catalog } from '../catalog/current.ts';
 import Layout from '../components/Layout.astro';
 import News from '../components/News.astro';
+import { t } from '../translations.ts';
 ---
-<Layout title="What's new">
-  <h1>What's new</h1>
-  <section>{catalog.changelog.length ? <News entries={catalog.changelog} /> : <p class="dim">No updates yet</p>}</section>
+<Layout title={t.common.whatsNew}>
+  <h1>{t.common.whatsNew}</h1>
+  <section>{catalog.changelog.length ? <News entries={catalog.changelog} /> : <p class="dim">{t.whatsNew.empty}</p>}</section>
 </Layout>

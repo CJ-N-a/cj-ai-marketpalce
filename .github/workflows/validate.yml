@@ -8,21 +8,45 @@ on:
 permissions:
   contents: read
 
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
+# Each job is a separate check on a pull request.
 jobs:
   validate:
+    name: Harness checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Version increases are checked against main.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: ./scripts/check.sh
 
-  site:
+  site-tests:
+    name: Site tests
     runs-on: ubuntu-latest
-    env:
-      ASTRO_TELEMETRY_DISABLED: 1
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  site-build:
+    name: Site build
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: site
@@ -37,8 +61,6 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
-      - run: npm run check
-      - run: npm test
       - run: npm run build
       - if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
@@ -47,8 +69,9 @@ jobs:
 
   # Requires Settings → Pages → Source: GitHub Actions.
   deploy:
+    name: Deploy site
     if: github.event_name == 'push'
-    needs: [validate, site]
+    needs: [validate, site-tests, site-build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -1,7 +1,9 @@
 ---
+import { t } from '../translations.ts';
+
 const { text } = Astro.props as { text: string };
 ---
 <div class="cmd">
   <code>{text}</code>
-  <button class="btn" type="button" data-copy={text} aria-label={`Copy: ${text}`}>Copy</button>
+  <button class="btn" type="button" data-copy={text} aria-label={t.copy.label(text)}>{t.copy.button}</button>
 </div>

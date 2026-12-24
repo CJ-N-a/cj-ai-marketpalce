@@ -36,11 +36,25 @@ npm run preview    # serves dist/ locally
 | `src/catalog/` | Reads the repository and renders Markdown |
 | `src/search/` | Search and its results |
 | `src/pages/`, `src/components/` | Pages |
-| `src/site.ts` | Site address, repository address, labels |
+| `src/translations.ts` | Every text of the interface |
+| `src/site.ts` | Site address, repository address, commands |
 | `tests/fixtures/` | Test marketplace; never published |
+
+## Interface texts
+
+All texts are in `src/translations.ts`. Import `t` and use a key, for example `t.installation.title`; a test fails if a text is written directly in a component, page, or browser script. The texts of plugins come from the plugins themselves.
 
 ## Publishing
 
-`.github/workflows/validate.yml` publishes the site after every push to `main` that passes all checks. Before the first run, a repository admin opens **Settings → Pages** and sets **Source** to **GitHub Actions**.
+`.github/workflows/validate.yml` has a separate job for each part, and each one is its own check on a pull request:
+
+| Check | What it runs |
+| --- | --- |
+| Harness checks | `scripts/check.sh`: the marketplace and its plugins |
+| Site tests | Types and tests |
+| Site build | The production build from the real plugins |
+| Deploy site | Only after a push to `main`, when the other three pass |
+
+Before the first run, a repository admin opens **Settings → Pages** and sets **Source** to **GitHub Actions**.
 
 If the repository is renamed, update `REPOSITORY`, `ORIGIN`, and `BASE` in `src/site.ts`.

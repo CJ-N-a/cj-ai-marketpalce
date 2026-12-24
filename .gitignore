@@ -7,3 +7,7 @@ node_modules/
 # Catalog site
 site/dist/
 site/.astro/
+
+# Plugin evals
+evals/results/
+__pycache__/

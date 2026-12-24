@@ -2,13 +2,14 @@
 import { catalog } from '../catalog/current.ts';
 import type { IndexRecord } from '../catalog/types.ts';
 import { ADD_COMMAND, installCommand } from '../site.ts';
+import { t } from '../translations.ts';
 import Command from './Command.astro';
 
 const { plugin } = Astro.props as { plugin: IndexRecord };
 ---
 <section>
-  <h2>Installation</h2>
-  <p class="dim">Installs the whole {plugin.name} plugin. Run the first command once per computer.</p>
+  <h2>{t.installation.title}</h2>
+  <p class="dim">{t.installation.text(plugin.name)}</p>
   <Command text={ADD_COMMAND} />
   <Command text={installCommand(plugin.plugin, catalog.marketplace)} />
 </section>

@@ -6,7 +6,8 @@ import Access from '../../../components/Access.astro';
 import Installation from '../../../components/Installation.astro';
 import Layout from '../../../components/Layout.astro';
 import News from '../../../components/News.astro';
-import { link, sourceLink, TYPES } from '../../../site.ts';
+import { link, sourceLink } from '../../../site.ts';
+import { t } from '../../../translations.ts';
 
 export const getStaticPaths = () =>
   catalog.plugins.map((plugin) => ({ params: { plugin: plugin.record.id }, props: { plugin } }));
@@ -18,27 +19,27 @@ const groups = (['skill', 'agent', 'command'] as const)
   .filter((group) => group.items.length);
 ---
 <Layout title={record.name}>
-  <a href={link('?type=all')}>Back to the catalog</a>
-  <div class="title"><h1>{record.name}</h1><span class="badge plugin">Plugin</span></div>
-  <p class="dim">{record.description ?? 'No description'}</p>
+  <a href={link('?type=all')}>{t.plugin.back}</a>
+  <div class="title"><h1>{record.name}</h1><span class="badge plugin">{t.types.plugin.one}</span></div>
+  <p class="dim">{record.description ?? t.common.noDescription}</p>
   <div class="meta">
     {record.author && <span>{record.author}</span>}
-    {record.updated && <span>Updated {record.updated}</span>}
-    <a href={sourceLink(record.sourcePath)}>View source on GitHub</a>
+    {record.updated && <span>{t.plugin.updated(record.updated)}</span>}
+    <a href={sourceLink(record.sourcePath)}>{t.common.viewSource}</a>
   </div>
   <Installation plugin={record} />
   {groups.length > 0 && (
     <section>
-      <h2>Contents</h2>
+      <h2>{t.plugin.contents}</h2>
       {groups.map(({ type, items }) => (
         <>
-          <h3><span class={`dot ${type}`} />{TYPES[type].many}</h3>
+          <h3><span class={`dot ${type}`} />{t.types[type].many}</h3>
           <div class="items">
             {items.map((artifact) => (
               <a class="item" href={link(artifact.record.url)}>
                 <strong>{artifact.record.name}</strong>
                 {artifact.invocation && <code>{artifact.invocation}</code>}
-                <span>{artifact.record.description ?? 'No description'}</span>
+                <span>{artifact.record.description ?? t.common.noDescription}</span>
               </a>
             ))}
           </div>
@@ -49,9 +50,9 @@ const groups = (['skill', 'agent', 'command'] as const)
   <Access plugin={plugin} />
   {readme && (
     <section>
-      <h2>README</h2>
+      <h2>{t.plugin.readme}</h2>
       <div class="panel prose" set:html={renderMarkdown(readme, `${record.sourcePath}/README.md`)} />
     </section>
   )}
-  {changelog.length > 0 && <section><h2>Changelog</h2><News entries={changelog} /></section>}
+  {changelog.length > 0 && <section><h2>{t.plugin.changelog}</h2><News entries={changelog} /></section>}
 </Layout>
