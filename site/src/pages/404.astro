@@ -1,0 +1,11 @@
+---
+import Layout from '../components/Layout.astro';
+import { link } from '../site.ts';
+---
+<Layout title="Page not found">
+  <div class="message">
+    <h1>Page not found</h1>
+    <p>The plugin may have been renamed or removed.</p>
+    <a class="btn primary" href={link()}>Search the catalog</a>
+  </div>
+</Layout>

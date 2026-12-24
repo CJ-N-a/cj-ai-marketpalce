@@ -1,0 +1,54 @@
+---
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/global.css';
+import { link, REPOSITORY_URL, SITE_NAME } from '../site.ts';
+
+interface Props {
+  title?: string;
+  /** The home page with its own search field. */
+  home?: boolean;
+}
+const { title, home = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+    <link rel="icon" href={link('favicon.svg')} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch { /* Storage may be blocked. */ }
+    </script>
+    {home && (
+      <script is:inline>
+        if (/[?&](q|type)=/.test(location.search)) document.documentElement.dataset.view = 'results';
+      </script>
+    )}
+  </head>
+  <body class:list={{ 'hero-page': home }}>
+    <header>
+      <div class="bar">
+        <a class="brand" href={link()}><span aria-hidden="true">◆</span> {SITE_NAME}</a>
+        <form role="search" id="top-search" action={link()}>
+          <input type="search" id="q" name="q" aria-label="Search the catalog" placeholder="Search the catalog" autocomplete="off" />
+        </form>
+        <nav aria-label="Main">
+          <a href={link('getting-started/')}>Getting started</a>
+          <a href={REPOSITORY_URL}>GitHub</a>
+          <button class="btn" type="button" id="theme">Light theme</button>
+        </nav>
+      </div>
+    </header>
+    <main class:list={{ home }}><slot /></main>
+    <div id="toast" role="status"></div>
+    <script>import '../scripts/common.ts';</script>
+  </body>
+</html>

@@ -2,6 +2,8 @@
 
 Claude Code plugin marketplace for the CJ team.
 
+Browse and search the plugins: <https://cj-n-a.github.io/cj-ai-marketpalce/>
+
 ## Installation
 
 ```bash
@@ -38,6 +40,10 @@ The script creates a branch with a new commit and runs the checks, but does not 
 | Plugin | Purpose |
 | --- | --- |
 | [example-plugin](plugins/example-plugin) | Template for checking installation |
+
+## Catalog site
+
+The site lives in [`site/`](site) and is published to GitHub Pages after each merge into `main`. It picks up new plugins by itself.
 
 ## Adding a plugin
 

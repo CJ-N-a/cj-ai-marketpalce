@@ -1,0 +1,32 @@
+{
+  "name": "fixture-marketplace",
+  "owner": {
+    "name": "Fixture"
+  },
+  "plugins": [
+    {
+      "name": "quality-tools",
+      "displayName": "Quality Tools",
+      "source": "./plugins/quality-tools",
+      "description": "Code review, tests, and commit messages for everyday work"
+    },
+    {
+      "name": "data-tools",
+      "displayName": "Data Tools",
+      "source": "./plugins/data-tools",
+      "description": "Read-only database access and help with slow queries"
+    },
+    {
+      "name": "frontend-kit",
+      "displayName": "Frontend Kit",
+      "source": "./plugins/frontend-kit",
+      "description": "React refactoring and accessibility checks"
+    },
+    {
+      "name": "docs-writer",
+      "displayName": "Docs Writer",
+      "source": "./plugins/docs-writer",
+      "description": "API references and release notes from the code"
+    }
+  ]
+}
