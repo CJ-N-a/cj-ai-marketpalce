@@ -13,7 +13,7 @@ export const link = (path = ''): string => `${BASE}/${path}`;
 export const sourceLink = (path: string): string =>
   `${REPOSITORY_URL}/blob/main/${path.split('/').map(encodeURIComponent).join('/')}`;
 
-export const ADD_COMMAND = `claude plugin marketplace add ${REPOSITORY}`;
+export const ADD_COMMAND = `claude plugin marketplace add ${REPOSITORY_URL}.git`;
 export const installCommand = (plugin: string, marketplace: string): string =>
   `claude plugin install ${plugin}@${marketplace}`;
 

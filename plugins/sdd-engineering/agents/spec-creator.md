@@ -1,7 +1,7 @@
 ---
 name: spec-creator
 description: Writes feature specifications for Spec Driven Development (YYYY-MM-DD-<feature>.md with EARS acceptance criteria) in the project's specs folder, after analysing the request, the designs and the current code for gaps, corner cases, module interactions and UX improvements. Use before implementation-planner, when a feature has no spec or the user asks for one. Pass every design source the user gave (text description, Figma link or export, existing code, repository). It first returns only blocking questions - ask the user one at a time, then send all answers back to the same agent; it writes the draft with the remaining questions and proposals inline. Writes only draft specs.
-model: opus
+model: sonnet
 effort: high
 color: purple
 tools: Read, Grep, Glob, Bash, Write, Edit, Agent

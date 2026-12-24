@@ -7,7 +7,7 @@ Browse and search the plugins: <https://cj-n-a.github.io/cj-ai-marketpalce/>
 ## Installation
 
 ```bash
-claude plugin marketplace add CJ-N-a/cj-ai-marketpalce
+claude plugin marketplace add https://github.com/CJ-N-a/cj-ai-marketpalce.git
 claude plugin install sdd-engineering@cj-ai-marketplace
 ```
 

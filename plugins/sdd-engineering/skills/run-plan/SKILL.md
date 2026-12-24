@@ -21,7 +21,9 @@ You orchestrate; the agents work. Keep your own context small: pass paths, not f
 1. Find the plan. A spec path → the plan whose `**Spec:**` line names it. No plan → stop and tell the user to run `sdd-engineering:implementation-planner` first. Never write a spec or a plan here.
 2. Ask the user, one question at a time, only if: the spec is still `draft`, the plan has an open question without a default, `## Project inputs` is missing or incomplete, or the extra requirements change what the plan or spec says. A bigger change goes back to `implementation-planner`.
 3. The user typing this command with this plan is their approval of it. Set the plan's `**Status:**` to `approved <date>`.
-4. Append `## Run log` to the plan: base commit (`git rev-parse HEAD`), files that were already dirty, and one line per finished stage, updated as you go. If the section exists, continue from its last line and keep its base commit.
+4. Append `## Run log` to the plan: the line `- Plugin: sdd-engineering <version>`, base commit (`git rev-parse HEAD`), files that were already dirty, and one line per finished stage, updated as you go. If the section exists, continue from its last line and keep its base commit; add a new `Plugin` line only if the version differs from the last one.
+
+   Read the version from `version` in `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`. If you cannot read it, write `unknown`. Never guess it.
 
 **Changed files** below means: `git diff --name-only <base commit>` plus untracked files from `git status --porcelain -uall`, minus the files that were dirty at the start and that no work package owns.
 **Checks** means the commands under `## Project inputs` in the plan.
@@ -53,4 +55,4 @@ Done when no confirmed error or warning is open. If a finding survives 2 fixes, 
 Run `plan-verifier` with the plan, spec, base commit, "the user approved this plan", and "new tests were skipped by the user" if the plan says so. Open the evidence for the 3 rows it suggests for a spot-check. Fix real gaps as in section 2 and re-verify only those IDs, at most 2 times.
 
 ## 4. Finish
-Report briefly: verdict, what was built, fixed and rejected findings, deviations, acceptance criteria without an automated test, what to check by hand, and findings worth adding to the project's documentation. Never commit or push; that is the user's decision.
+Report briefly: verdict, plugin version, what was built, fixed and rejected findings, deviations, acceptance criteria without an automated test, what to check by hand, and findings worth adding to the project's documentation. Never commit or push; that is the user's decision.
