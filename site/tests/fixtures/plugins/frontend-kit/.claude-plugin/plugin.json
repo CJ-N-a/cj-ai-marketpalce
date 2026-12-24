@@ -1,0 +1,30 @@
+{
+  "name": "frontend-kit",
+  "author": {
+    "name": "Web Team"
+  },
+  "keywords": [
+    "react",
+    "accessibility"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Frontend Kit is ready\""
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "design-tokens": {
+      "command": "npx",
+      "args": [
+        "design-tokens-server"
+      ]
+    }
+  }
+}

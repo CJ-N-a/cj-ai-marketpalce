@@ -1,0 +1,55 @@
+---
+import type { Plugin } from '../catalog/types.ts';
+import { slug } from '../catalog/slug.ts';
+import { sourceLink } from '../site.ts';
+
+const { plugin } = Astro.props as { plugin: Plugin };
+const { hooks, mcpServers, scripts } = plugin.access;
+const events = [...Map.groupBy(hooks, (hook) => hook.event)];
+const withTools = plugin.artifacts.filter((artifact) => artifact.tools.length);
+const isEmpty = !hooks.length && !mcpServers.length && !scripts.length && !withTools.length;
+const inPlugin = (path: string) => path.slice(plugin.record.sourcePath.length + 1);
+---
+<section id="access">
+  <h2>What this plugin can access</h2>
+  <div class="panel access rows">
+    {isEmpty && <p>Nothing declared</p>}
+    {events.length > 0 && (
+      <div>
+        <h3><span class="dot hook" />Hooks</h3>
+        {events.map(([event, list]) => (
+          <div class="entry" id={`hook-${slug(event)}`}>
+            <strong>{event}</strong>
+            {list.map((hook) => <div>{hook.matcher && `${hook.matcher}: `}<code>{hook.action}</code></div>)}
+          </div>
+        ))}
+      </div>
+    )}
+    {mcpServers.length > 0 && (
+      <div>
+        <h3><span class="dot mcp" />MCP servers</h3>
+        {mcpServers.map((server) => (
+          <div class="entry" id={`mcp-${slug(server.name)}`}>
+            <strong>{server.name}</strong> <span class="small">{server.transport}</span>
+            <div><code>{server.target}</code></div>
+            {server.env.length > 0 && <div class="small">Environment variables: <code>{server.env.join(', ')}</code></div>}
+            {server.headers.length > 0 && <div class="small">Headers: <code>{server.headers.join(', ')}</code></div>}
+          </div>
+        ))}
+      </div>
+    )}
+    {scripts.length > 0 && (
+      <div>
+        <h3>Scripts</h3>
+        {scripts.map((path) => <div><a href={sourceLink(path)}><code>{inPlugin(path)}</code></a></div>)}
+      </div>
+    )}
+    {withTools.length > 0 && (
+      <div>
+        <h3>Tools</h3>
+        {withTools.map(({ record, tools }) => <div>{record.name}: <code>{tools.join(', ')}</code></div>)}
+      </div>
+    )}
+    <p class="small">Taken from the plugin's files. This is not a security guarantee.</p>
+  </div>
+</section>

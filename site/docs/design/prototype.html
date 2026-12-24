@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<!-- Interactive prototype of the catalog site. Self-contained: open it in a browser.
+     Sample data has the same shape as readCatalog() in site/src/catalog, plus rendered "html".
+     Add ?empty to the file address to see the empty catalog. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CJ AI Marketplace</title>
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0f; --surface: #101217; --hover: #1c2029; --border: #23262f; --border-strong: #3d4351;
+  --text: #e8eaef; --dim: #a3abb9; --faint: #8b93a1;
+  --accent: oklch(0.74 0.13 255); --on-accent: #0b0c0f;
+  --plugin: oklch(0.76 0.13 255); --skill: oklch(0.78 0.14 158); --agent: oklch(0.77 0.13 305);
+  --command: oklch(0.79 0.14 55); --hook: oklch(0.8 0.14 115); --mcp: oklch(0.76 0.14 20);
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7f9; --surface: #fff; --hover: #eef0f4; --border: #dfe2e8; --border-strong: #b4bac6;
+  --text: #161a20; --dim: #4f5763; --faint: #565e6b;
+  --accent: oklch(0.48 0.17 255); --on-accent: #fff;
+  --plugin: oklch(0.46 0.16 255); --skill: oklch(0.43 0.11 158); --agent: oklch(0.46 0.16 305);
+  --command: oklch(0.46 0.12 55); --hook: oklch(0.43 0.11 125); --mcp: oklch(0.47 0.17 20);
+}
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { font-size: 16px; margin-bottom: 12px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1:focus { outline: none; }
+.dim { color: var(--dim); }
+.small { font-size: 13px; color: var(--faint); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* ---------- Header ---------- */
+header { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar { display: flex; align-items: center; gap: 16px; min-height: 60px; max-width: 1180px; margin: auto; padding: 10px 22px; }
+.brand { color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.bar form { flex: 1; max-width: 480px; }
+.bar nav { display: flex; align-items: center; gap: 16px; margin-left: auto; white-space: nowrap; font-size: 14px; }
+.bar nav a { color: var(--dim); text-decoration: none; }
+.bar nav a:hover { color: var(--text); text-decoration: underline; }
+input[type="search"] { width: 100%; height: 40px; padding: 0 14px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 10px; }
+input::placeholder { color: var(--faint); opacity: 1; }
+/* ---------- Shared pieces ---------- */
+main { max-width: 900px; margin: auto; padding: 32px 22px 80px; }
+main.wide { max-width: 1180px; }
+section { margin-top: 36px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 18px 20px; }
+.rows > * { display: block; padding: 14px 0; border-top: 1px solid var(--border); }
+.rows > :first-child { border-top: 0; padding-top: 0; }
+.rows > :last-child { padding-bottom: 0; }
+.badge { --c: var(--plugin); display: inline-block; padding: 2px 9px; border-radius: 6px; font: 600 12px/1.5 var(--mono); color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--surface)); white-space: nowrap; }
+.badge.skill, .dot.skill { --c: var(--skill); } .badge.agent, .dot.agent { --c: var(--agent); }
+.badge.command, .dot.command { --c: var(--command); } .badge.hook, .dot.hook { --c: var(--hook); }
+.badge.mcp, .dot.mcp { --c: var(--mcp); }
+.dot { --c: var(--plugin); flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.dot.all { --c: var(--dim); }
+.cmd { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; margin-top: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.message { padding: 60px 20px; border: 1px dashed var(--border-strong); border-radius: 14px; text-align: center; }
+.message p { margin: 8px 0 18px; color: var(--dim); }
+mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; border-radius: 3px; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; background: var(--text); color: var(--bg); border-radius: 10px; font-size: 14px; }
+#toast:empty { display: none; }
+/* ---------- Home ---------- */
+.hero { max-width: 640px; margin: 32px auto 0; text-align: center; }
+.hero h1 { font-size: clamp(28px, 6vw, 40px); }
+.hero p { margin: 12px 0 24px; color: var(--dim); font-size: 17px; }
+.hero input[type="search"] { height: 54px; font-size: 16px; background: var(--surface); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero .chips { justify-content: center; margin-top: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 4px 13px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; color: var(--text); font-size: 14px; text-decoration: none; }
+.chip:hover { background: var(--hover); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+/* ---------- Results ---------- */
+.results { display: grid; grid-template-columns: 200px 1fr; gap: 28px; }
+.filter { display: flex; flex-direction: column; gap: 4px; align-self: start; }
+.filter button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; background: none; border: 1px solid transparent; border-radius: 8px; text-align: left; font-size: 14px; }
+.filter button:hover { background: var(--hover); }
+.filter button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.filter .small { margin-left: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; margin-top: 18px; }
+.card { display: flex; flex-direction: column; gap: 9px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; overflow-wrap: anywhere; }
+.card:hover { border-color: var(--border-strong); }
+.card h2 { margin: 0; } .card h2 a { color: var(--text); text-decoration: none; } .card h2 a:hover { text-decoration: underline; }
+.card .desc { color: var(--dim); font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.card .fragment { font-size: 13px; color: var(--dim); border-left: 2px solid var(--border-strong); padding-left: 10px; }
+.card footer { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+/* ---------- Plugin and artifact ---------- */
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 8px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 14px; color: var(--faint); }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-bottom: 18px; }
+.item { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.item:hover { border-color: var(--border-strong); }
+.item strong, .item code, .item span { display: block; }
+.item code { color: var(--accent); } .item span { font-size: 13px; color: var(--dim); margin-top: 4px; }
+h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
+.access { overflow-wrap: anywhere; } .access h3 { margin-top: 0; }
+.access .entry { margin-top: 6px; scroll-margin-top: 80px; }
+.access .entry:target, .access .entry.target { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.prose { overflow-wrap: anywhere; } .prose > * + * { margin-top: 12px; }
+.prose h1 { font-size: 20px; } .prose h2 { font-size: 17px; margin-bottom: 0; }
+.prose ul, .prose ol { padding-left: 22px; } .prose table { border-collapse: collapse; } .prose th, .prose td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+.prose code { background: var(--hover); padding: 1px 5px; border-radius: 4px; }
+.steps { list-style: none; padding: 0; } .steps li { margin-top: 26px; }
+@media (max-width: 760px) {
+  .bar { flex-wrap: wrap; gap: 10px 14px; } .bar form { order: 1; flex-basis: 100%; max-width: none; }
+  .results { grid-template-columns: 1fr; gap: 18px; }
+  .filter { flex-direction: row; flex-wrap: wrap; } .filter button { border-color: var(--border-strong); }
+  .card footer .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#/"><span aria-hidden="true">◆</span> CJ AI Marketplace</a>
+    <form role="search" id="top-search"><input type="search" id="q" aria-label="Search the catalog" placeholder="Search the catalog" autocomplete="off"></form>
+    <nav aria-label="Main">
+      <a href="#/getting-started/">Getting started</a>
+      <a href="https://github.com/CJ-N-a/cj-ai-marketpalce">GitHub</a>
+      <button class="btn" id="theme"></button>
+    </nav>
+  </div>
+</header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<div id="live" class="sr" role="status"></div>
+
+<script type="application/json" id="catalog">{
+ "plugins": [
+  {
+   "record": {
+    "id": "quality-tools",
+    "type": "plugin",
+    "name": "Quality Tools",
+    "description": "Code review, tests, and commit messages for everyday work",
+    "plugin": "quality-tools",
+    "author": "Platform Team",
+    "updated": "2026-12-20",
+    "keywords": [
+     "review",
+     "testing",
+     "git"
+    ],
+    "body": "Quality Tools\nEveryday helpers for keeping changes small, tested, and easy to review.\nWhen to use it\nBefore opening a pull request, run the code review skill.\nWhen a change has no tests, ask for write-tests.\nFormatting runs automatically after each edit. See the format script.",
+    "url": "plugins/quality-tools/",
+    "sourcePath": "plugins/quality-tools"
+   },
+   "access": {
+    "hooks": [
+     {
+      "event": "PostToolUse",
+      "matcher": "Write|Edit",
+      "kind": "command",
+      "action": "${CLAUDE_PLUGIN_ROOT}/scripts/format.sh",
+      "sourcePath": "plugins/quality-tools/hooks/hooks.json"
+     },
+     {
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "kind": "command",
+      "action": "${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh",
+      "sourcePath": "plugins/quality-tools/hooks/hooks.json"
+     },
+     {
+      "event": "PreToolUse",
+      "matcher": "Write",
+      "kind": "prompt",
+      "action": "Does this file contain a secret?",
+      "sourcePath": "plugins/quality-tools/hooks/hooks.json"
+     }
+    ],
+    "mcpServers": [],
+    "scripts": [
+     "plugins/quality-tools/scripts/format.sh",
+     "plugins/quality-tools/scripts/guard.sh"
+    ]
+   },
+   "changelog": [
+    {
+     "name": "quality-tools",
+     "date": "2026-12-20",
+     "items": [
+      "The review now checks error handling.",
+      "Formatting runs after every edit."
+     ]
+    }
+   ],
+   "html": "\u003ch1>Quality Tools\u003c/h1>\n\u003cp>Everyday helpers for keeping changes small, tested, and easy to review.\u003c/p>\n\u003ch2>When to use it\u003c/h2>\n\u003cul>\n\u003cli>Before opening a pull request, run the \u003cstrong>code review\u003c/strong> skill.\u003c/li>\n\u003cli>When a change has no tests, ask for \u003ccode>write-tests\u003c/code>.\u003c/li>\n\u003c/ul>\n\u003cp>Formatting runs automatically after each edit. See \u003ca href=\"https://github.com/CJ-N-a/cj-ai-marketpalce\">the format script\u003c/a>.\u003c/p>\n",
+   "artifacts": [
+    {
+     "record": {
+      "id": "quality-tools/skill/code-review",
+      "type": "skill",
+      "name": "code-review",
+      "description": "Reviews code changes for bugs, missing tests, and unclear naming.",
+      "plugin": "quality-tools",
+      "author": "Platform Team",
+      "updated": "2026-12-20",
+      "keywords": [
+       "review",
+       "testing",
+       "git"
+      ],
+      "body": "Code review\nRead the diff first, then the files around it.\nLook for logic errors and unhandled failures.\nCheck that new behavior is covered by tests.\nReport findings by severity, with a file and line for each.\nExample\n/quality-tools:code-review reviews the changes on the current branch.",
+      "url": "plugins/quality-tools/skill/code-review/",
+      "sourcePath": "plugins/quality-tools/skills/code-review/SKILL.md"
+     },
+     "invocation": "/quality-tools:code-review",
+     "manualOnly": false,
+     "tools": [
+      "Read",
+      "Grep",
+      "Bash(git diff:*)"
+     ],
+     "html": "\u003ch1>Code review\u003c/h1>\n\u003cp>Read the diff first, then the files around it.\u003c/p>\n\u003col>\n\u003cli>Look for logic errors and unhandled failures.\u003c/li>\n\u003cli>Check that new behavior is covered by tests.\u003c/li>\n\u003cli>Report findings by severity, with a file and line for each.\u003c/li>\n\u003c/ol>\n\u003ch2>Example\u003c/h2>\n\u003cp>\u003ccode>/quality-tools:code-review\u003c/code> reviews the changes on the current branch.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "quality-tools/skill/team-conventions",
+      "type": "skill",
+      "name": "team-conventions",
+      "description": "Naming, error handling, and logging rules that apply to all team code.",
+      "plugin": "quality-tools",
+      "author": "Platform Team",
+      "updated": "2026-12-20",
+      "keywords": [
+       "review",
+       "testing",
+       "git"
+      ],
+      "body": "Use full words in names. Handle an error where something useful can be done about it. Never log personal data.",
+      "url": "plugins/quality-tools/skill/team-conventions/",
+      "sourcePath": "plugins/quality-tools/skills/team-conventions/SKILL.md"
+     },
+     "invocation": null,
+     "manualOnly": false,
+     "tools": [],
+     "html": "\u003cp>Use full words in names. Handle an error where something useful can be done about it. Never log personal data.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "quality-tools/skill/write-tests",
+      "type": "skill",
+      "name": "write-tests",
+      "description": "Writes unit and integration tests in the style of the project.",
+      "plugin": "quality-tools",
+      "author": "Platform Team",
+      "updated": "2026-12-20",
+      "keywords": [
+       "review",
+       "testing",
+       "git"
+      ],
+      "body": "Find the closest existing test and follow its structure. Cover the main case, the edge cases, and one failure.",
+      "url": "plugins/quality-tools/skill/write-tests/",
+      "sourcePath": "plugins/quality-tools/skills/write-tests/SKILL.md"
+     },
+     "invocation": "/quality-tools:write-tests",
+     "manualOnly": false,
+     "tools": [
+      "Read",
+      "Edit",
+      "Bash"
+     ],
+     "html": "\u003cp>Find the closest existing test and follow its structure. Cover the main case, the edge cases, and one failure.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "quality-tools/agent/security-auditor",
+      "type": "agent",
+      "name": "security-auditor",
+      "description": "Looks for vulnerabilities and leaked secrets without changing any files.",
+      "plugin": "quality-tools",
+      "author": "Platform Team",
+      "updated": "2026-12-20",
+      "keywords": [
+       "review",
+       "testing",
+       "git"
+      ],
+      "body": "Check input handling, authorization, and dependencies. Rank each finding by impact.",
+      "url": "plugins/quality-tools/agent/security-auditor/",
+      "sourcePath": "plugins/quality-tools/agents/security-auditor.md"
+     },
+     "invocation": "@quality-tools:security-auditor",
+     "manualOnly": false,
+     "tools": [
+      "Read",
+      "Grep",
+      "Glob"
+     ],
+     "html": "\u003cp>Check input handling, authorization, and dependencies. Rank each finding by impact.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "quality-tools/command/commit",
+      "type": "command",
+      "name": "commit",
+      "description": "Writes a commit message for the staged changes.",
+      "plugin": "quality-tools",
+      "author": "Platform Team",
+      "updated": "2026-12-20",
+      "keywords": [
+       "review",
+       "testing",
+       "git"
+      ],
+      "body": "Summarize the staged diff in one line, then explain why the change was needed.",
+      "url": "plugins/quality-tools/command/commit/",
+      "sourcePath": "plugins/quality-tools/commands/commit.md"
+     },
+     "invocation": "/quality-tools:commit",
+     "manualOnly": true,
+     "tools": [
+      "Bash(git diff:*)",
+      "Bash(git commit:*)"
+     ],
+     "html": "\u003cp>Summarize the staged diff in one line, then explain why the change was needed.\u003c/p>\n"
+    }
+   ]
+  },
+  {
+   "record": {
+    "id": "data-tools",
+    "type": "plugin",
+    "name": "Data Tools",
+    "description": "Read-only database access and help with slow queries",
+    "plugin": "data-tools",
+    "author": "Data Team",
+    "updated": "2026-12-10",
+    "keywords": [
+     "database",
+     "sql"
+    ],
+    "body": "Data Tools\nGives Claude read-only access to the reporting database.\nVariable\nPurpose\nDATABASE_URL\nConnection string for the read-only user",
+    "url": "plugins/data-tools/",
+    "sourcePath": "plugins/data-tools"
+   },
+   "access": {
+    "hooks": [],
+    "mcpServers": [
+     {
+      "name": "postgres",
+      "transport": "stdio",
+      "target": "node ${CLAUDE_PLUGIN_ROOT}/server.js --read-only",
+      "env": [
+       "DATABASE_URL"
+      ],
+      "headers": [],
+      "sourcePath": "plugins/data-tools/.mcp.json"
+     },
+     {
+      "name": "metrics",
+      "transport": "http",
+      "target": "https://metrics.example.com/mcp",
+      "env": [],
+      "headers": [
+       "Authorization"
+      ],
+      "sourcePath": "plugins/data-tools/.mcp.json"
+     }
+    ],
+    "scripts": []
+   },
+   "changelog": [
+    {
+     "name": "data-tools",
+     "date": "2026-12-10",
+     "items": [
+      "Added the explain-query skill."
+     ]
+    }
+   ],
+   "html": "\u003ch1>Data Tools\u003c/h1>\n\u003cp>Gives Claude read-only access to the reporting database.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Variable\u003c/th>\n\u003cth>Purpose\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>DATABASE_URL\u003c/code>\u003c/td>\n\u003ctd>Connection string for the read-only user\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n",
+   "artifacts": [
+    {
+     "record": {
+      "id": "data-tools/skill/explain-query",
+      "type": "skill",
+      "name": "explain-query",
+      "description": "Explains why a SQL query is slow and suggests an index.",
+      "plugin": "data-tools",
+      "author": "Data Team",
+      "updated": "2026-12-10",
+      "keywords": [
+       "database",
+       "sql"
+      ],
+      "body": "Run EXPLAIN on the query, find the most expensive step, and suggest one change at a time.",
+      "url": "plugins/data-tools/skill/explain-query/",
+      "sourcePath": "plugins/data-tools/skills/explain-query/SKILL.md"
+     },
+     "invocation": "/data-tools:explain-query",
+     "manualOnly": false,
+     "tools": [],
+     "html": "\u003cp>Run \u003ccode>EXPLAIN\u003c/code> on the query, find the most expensive step, and suggest one change at a time.\u003c/p>\n"
+    }
+   ]
+  },
+  {
+   "record": {
+    "id": "frontend-kit",
+    "type": "plugin",
+    "name": "Frontend Kit",
+    "description": "React refactoring and accessibility checks",
+    "plugin": "frontend-kit",
+    "author": "Web Team",
+    "updated": "2026-12-02",
+    "keywords": [
+     "react",
+     "accessibility"
+    ],
+    "body": "",
+    "url": "plugins/frontend-kit/",
+    "sourcePath": "plugins/frontend-kit"
+   },
+   "access": {
+    "hooks": [
+     {
+      "event": "SessionStart",
+      "matcher": null,
+      "kind": "command",
+      "action": "echo \"Frontend Kit is ready\"",
+      "sourcePath": "plugins/frontend-kit/.claude-plugin/plugin.json"
+     }
+    ],
+    "mcpServers": [
+     {
+      "name": "design-tokens",
+      "transport": "stdio",
+      "target": "npx design-tokens-server",
+      "env": [],
+      "headers": [],
+      "sourcePath": "plugins/frontend-kit/.claude-plugin/plugin.json"
+     }
+    ],
+    "scripts": []
+   },
+   "changelog": [
+    {
+     "name": "frontend-kit",
+     "date": "2026-12-02",
+     "items": [
+      "First release."
+     ]
+    }
+   ],
+   "html": "",
+   "artifacts": [
+    {
+     "record": {
+      "id": "frontend-kit/skill/refactor-component",
+      "type": "skill",
+      "name": "refactor-component",
+      "description": "Splits a large React component into smaller ones, step by step.",
+      "plugin": "frontend-kit",
+      "author": "Web Team",
+      "updated": "2026-12-02",
+      "keywords": [
+       "react",
+       "accessibility"
+      ],
+      "body": "Show the plan before editing. Move state down first, then extract child components. Keep behavior the same.",
+      "url": "plugins/frontend-kit/skill/refactor-component/",
+      "sourcePath": "plugins/frontend-kit/skills/refactor-component/SKILL.md"
+     },
+     "invocation": "/frontend-kit:refactor-component",
+     "manualOnly": false,
+     "tools": [
+      "Read",
+      "Edit"
+     ],
+     "html": "\u003cp>Show the plan before editing. Move state down first, then extract child components. Keep behavior the same.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "frontend-kit/agent/accessibility-auditor",
+      "type": "agent",
+      "name": "accessibility-auditor",
+      "description": "Checks pages for keyboard, contrast, and screen reader problems.",
+      "plugin": "frontend-kit",
+      "author": "Web Team",
+      "updated": "2026-12-02",
+      "keywords": [
+       "react",
+       "accessibility"
+      ],
+      "body": "Start with keyboard navigation, then labels, then contrast.",
+      "url": "plugins/frontend-kit/agent/accessibility-auditor/",
+      "sourcePath": "plugins/frontend-kit/agents/accessibility-auditor.md"
+     },
+     "invocation": "@frontend-kit:accessibility-auditor",
+     "manualOnly": false,
+     "tools": [
+      "Read",
+      "Grep"
+     ],
+     "html": "\u003cp>Start with keyboard navigation, then labels, then contrast.\u003c/p>\n"
+    }
+   ]
+  },
+  {
+   "record": {
+    "id": "docs-writer",
+    "type": "plugin",
+    "name": "Docs Writer",
+    "description": "API references and release notes from the code",
+    "plugin": "docs-writer",
+    "author": "Docs Team",
+    "updated": "2026-12-18",
+    "keywords": [
+     "documentation",
+     "markdown"
+    ],
+    "body": "Docs Writer\nKeeps the documentation close to the code.",
+    "url": "plugins/docs-writer/",
+    "sourcePath": "plugins/docs-writer"
+   },
+   "access": {
+    "hooks": [],
+    "mcpServers": [],
+    "scripts": []
+   },
+   "changelog": [
+    {
+     "name": "docs-writer",
+     "date": "2026-12-18",
+     "items": [
+      "Added the release-notes command."
+     ]
+    }
+   ],
+   "html": "\u003ch1>Docs Writer\u003c/h1>\n\u003cp>Keeps the documentation close to the code.\u003c/p>\n",
+   "artifacts": [
+    {
+     "record": {
+      "id": "docs-writer/skill/api-reference",
+      "type": "skill",
+      "name": "api-reference",
+      "description": "Builds an API reference from types and comments.",
+      "plugin": "docs-writer",
+      "author": "Docs Team",
+      "updated": "2026-12-18",
+      "keywords": [
+       "documentation",
+       "markdown"
+      ],
+      "body": "List each public function with its parameters, result, and one example.",
+      "url": "plugins/docs-writer/skill/api-reference/",
+      "sourcePath": "plugins/docs-writer/skills/api-reference/SKILL.md"
+     },
+     "invocation": "/docs-writer:api-reference",
+     "manualOnly": false,
+     "tools": [],
+     "html": "\u003cp>List each public function with its parameters, result, and one example.\u003c/p>\n"
+    },
+    {
+     "record": {
+      "id": "docs-writer/command/release-notes",
+      "type": "command",
+      "name": "release-notes",
+      "description": null,
+      "plugin": "docs-writer",
+      "author": "Docs Team",
+      "updated": "2026-12-18",
+      "keywords": [
+       "documentation",
+       "markdown"
+      ],
+      "body": "Group the merged changes into features, fixes, and breaking changes.",
+      "url": "plugins/docs-writer/command/release-notes/",
+      "sourcePath": "plugins/docs-writer/commands/release-notes.md"
+     },
+     "invocation": "/docs-writer:release-notes",
+     "manualOnly": false,
+     "tools": [],
+     "html": "\u003cp>Group the merged changes into features, fixes, and breaking changes.\u003c/p>\n"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "id": "quality-tools",
+   "type": "plugin",
+   "name": "Quality Tools",
+   "description": "Code review, tests, and commit messages for everyday work",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Quality Tools\nEveryday helpers for keeping changes small, tested, and easy to review.\nWhen to use it\nBefore opening a pull request, run the code review skill.\nWhen a change has no tests, ask for write-tests.\nFormatting runs automatically after each edit. See the format script.",
+   "url": "plugins/quality-tools/",
+   "sourcePath": "plugins/quality-tools"
+  },
+  {
+   "id": "quality-tools/skill/code-review",
+   "type": "skill",
+   "name": "code-review",
+   "description": "Reviews code changes for bugs, missing tests, and unclear naming.",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Code review\nRead the diff first, then the files around it.\nLook for logic errors and unhandled failures.\nCheck that new behavior is covered by tests.\nReport findings by severity, with a file and line for each.\nExample\n/quality-tools:code-review reviews the changes on the current branch.",
+   "url": "plugins/quality-tools/skill/code-review/",
+   "sourcePath": "plugins/quality-tools/skills/code-review/SKILL.md"
+  },
+  {
+   "id": "quality-tools/skill/team-conventions",
+   "type": "skill",
+   "name": "team-conventions",
+   "description": "Naming, error handling, and logging rules that apply to all team code.",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Use full words in names. Handle an error where something useful can be done about it. Never log personal data.",
+   "url": "plugins/quality-tools/skill/team-conventions/",
+   "sourcePath": "plugins/quality-tools/skills/team-conventions/SKILL.md"
+  },
+  {
+   "id": "quality-tools/skill/write-tests",
+   "type": "skill",
+   "name": "write-tests",
+   "description": "Writes unit and integration tests in the style of the project.",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Find the closest existing test and follow its structure. Cover the main case, the edge cases, and one failure.",
+   "url": "plugins/quality-tools/skill/write-tests/",
+   "sourcePath": "plugins/quality-tools/skills/write-tests/SKILL.md"
+  },
+  {
+   "id": "quality-tools/agent/security-auditor",
+   "type": "agent",
+   "name": "security-auditor",
+   "description": "Looks for vulnerabilities and leaked secrets without changing any files.",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Check input handling, authorization, and dependencies. Rank each finding by impact.",
+   "url": "plugins/quality-tools/agent/security-auditor/",
+   "sourcePath": "plugins/quality-tools/agents/security-auditor.md"
+  },
+  {
+   "id": "quality-tools/command/commit",
+   "type": "command",
+   "name": "commit",
+   "description": "Writes a commit message for the staged changes.",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Summarize the staged diff in one line, then explain why the change was needed.",
+   "url": "plugins/quality-tools/command/commit/",
+   "sourcePath": "plugins/quality-tools/commands/commit.md"
+  },
+  {
+   "id": "quality-tools/hook/posttooluse",
+   "type": "hook",
+   "name": "PostToolUse",
+   "description": "Write|Edit: ${CLAUDE_PLUGIN_ROOT}/scripts/format.sh",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Write|Edit: ${CLAUDE_PLUGIN_ROOT}/scripts/format.sh",
+   "url": "plugins/quality-tools/#hook-posttooluse",
+   "sourcePath": "plugins/quality-tools/hooks/hooks.json"
+  },
+  {
+   "id": "quality-tools/hook/pretooluse",
+   "type": "hook",
+   "name": "PreToolUse",
+   "description": "Bash: ${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh; Write: Does this file contain a secret?",
+   "plugin": "quality-tools",
+   "author": "Platform Team",
+   "updated": "2026-12-20",
+   "keywords": [
+    "review",
+    "testing",
+    "git"
+   ],
+   "body": "Bash: ${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh\nWrite: Does this file contain a secret?",
+   "url": "plugins/quality-tools/#hook-pretooluse",
+   "sourcePath": "plugins/quality-tools/hooks/hooks.json"
+  },
+  {
+   "id": "data-tools",
+   "type": "plugin",
+   "name": "Data Tools",
+   "description": "Read-only database access and help with slow queries",
+   "plugin": "data-tools",
+   "author": "Data Team",
+   "updated": "2026-12-10",
+   "keywords": [
+    "database",
+    "sql"
+   ],
+   "body": "Data Tools\nGives Claude read-only access to the reporting database.\nVariable\nPurpose\nDATABASE_URL\nConnection string for the read-only user",
+   "url": "plugins/data-tools/",
+   "sourcePath": "plugins/data-tools"
+  },
+  {
+   "id": "data-tools/skill/explain-query",
+   "type": "skill",
+   "name": "explain-query",
+   "description": "Explains why a SQL query is slow and suggests an index.",
+   "plugin": "data-tools",
+   "author": "Data Team",
+   "updated": "2026-12-10",
+   "keywords": [
+    "database",
+    "sql"
+   ],
+   "body": "Run EXPLAIN on the query, find the most expensive step, and suggest one change at a time.",
+   "url": "plugins/data-tools/skill/explain-query/",
+   "sourcePath": "plugins/data-tools/skills/explain-query/SKILL.md"
+  },
+  {
+   "id": "data-tools/mcp/postgres",
+   "type": "mcp",
+   "name": "postgres",
+   "description": "stdio: node ${CLAUDE_PLUGIN_ROOT}/server.js --read-only",
+   "plugin": "data-tools",
+   "author": "Data Team",
+   "updated": "2026-12-10",
+   "keywords": [
+    "database",
+    "sql"
+   ],
+   "body": "node ${CLAUDE_PLUGIN_ROOT}/server.js --read-only\nDATABASE_URL",
+   "url": "plugins/data-tools/#mcp-postgres",
+   "sourcePath": "plugins/data-tools/.mcp.json"
+  },
+  {
+   "id": "data-tools/mcp/metrics",
+   "type": "mcp",
+   "name": "metrics",
+   "description": "http: https://metrics.example.com/mcp",
+   "plugin": "data-tools",
+   "author": "Data Team",
+   "updated": "2026-12-10",
+   "keywords": [
+    "database",
+    "sql"
+   ],
+   "body": "https://metrics.example.com/mcp\nAuthorization",
+   "url": "plugins/data-tools/#mcp-metrics",
+   "sourcePath": "plugins/data-tools/.mcp.json"
+  },
+  {
+   "id": "frontend-kit",
+   "type": "plugin",
+   "name": "Frontend Kit",
+   "description": "React refactoring and accessibility checks",
+   "plugin": "frontend-kit",
+   "author": "Web Team",
+   "updated": "2026-12-02",
+   "keywords": [
+    "react",
+    "accessibility"
+   ],
+   "body": "",
+   "url": "plugins/frontend-kit/",
+   "sourcePath": "plugins/frontend-kit"
+  },
+  {
+   "id": "frontend-kit/skill/refactor-component",
+   "type": "skill",
+   "name": "refactor-component",
+   "description": "Splits a large React component into smaller ones, step by step.",
+   "plugin": "frontend-kit",
+   "author": "Web Team",
+   "updated": "2026-12-02",
+   "keywords": [
+    "react",
+    "accessibility"
+   ],
+   "body": "Show the plan before editing. Move state down first, then extract child components. Keep behavior the same.",
+   "url": "plugins/frontend-kit/skill/refactor-component/",
+   "sourcePath": "plugins/frontend-kit/skills/refactor-component/SKILL.md"
+  },
+  {
+   "id": "frontend-kit/agent/accessibility-auditor",
+   "type": "agent",
+   "name": "accessibility-auditor",
+   "description": "Checks pages for keyboard, contrast, and screen reader problems.",
+   "plugin": "frontend-kit",
+   "author": "Web Team",
+   "updated": "2026-12-02",
+   "keywords": [
+    "react",
+    "accessibility"
+   ],
+   "body": "Start with keyboard navigation, then labels, then contrast.",
+   "url": "plugins/frontend-kit/agent/accessibility-auditor/",
+   "sourcePath": "plugins/frontend-kit/agents/accessibility-auditor.md"
+  },
+  {
+   "id": "frontend-kit/hook/sessionstart",
+   "type": "hook",
+   "name": "SessionStart",
+   "description": "echo \"Frontend Kit is ready\"",
+   "plugin": "frontend-kit",
+   "author": "Web Team",
+   "updated": "2026-12-02",
+   "keywords": [
+    "react",
+    "accessibility"
+   ],
+   "body": "echo \"Frontend Kit is ready\"",
+   "url": "plugins/frontend-kit/#hook-sessionstart",
+   "sourcePath": "plugins/frontend-kit/.claude-plugin/plugin.json"
+  },
+  {
+   "id": "frontend-kit/mcp/design-tokens",
+   "type": "mcp",
+   "name": "design-tokens",
+   "description": "stdio: npx design-tokens-server",
+   "plugin": "frontend-kit",
+   "author": "Web Team",
+   "updated": "2026-12-02",
+   "keywords": [
+    "react",
+    "accessibility"
+   ],
+   "body": "npx design-tokens-server",
+   "url": "plugins/frontend-kit/#mcp-design-tokens",
+   "sourcePath": "plugins/frontend-kit/.claude-plugin/plugin.json"
+  },
+  {
+   "id": "docs-writer",
+   "type": "plugin",
+   "name": "Docs Writer",
+   "description": "API references and release notes from the code",
+   "plugin": "docs-writer",
+   "author": "Docs Team",
+   "updated": "2026-12-18",
+   "keywords": [
+    "documentation",
+    "markdown"
+   ],
+   "body": "Docs Writer\nKeeps the documentation close to the code.",
+   "url": "plugins/docs-writer/",
+   "sourcePath": "plugins/docs-writer"
+  },
+  {
+   "id": "docs-writer/skill/api-reference",
+   "type": "skill",
+   "name": "api-reference",
+   "description": "Builds an API reference from types and comments.",
+   "plugin": "docs-writer",
+   "author": "Docs Team",
+   "updated": "2026-12-18",
+   "keywords": [
+    "documentation",
+    "markdown"
+   ],
+   "body": "List each public function with its parameters, result, and one example.",
+   "url": "plugins/docs-writer/skill/api-reference/",
+   "sourcePath": "plugins/docs-writer/skills/api-reference/SKILL.md"
+  },
+  {
+   "id": "docs-writer/command/release-notes",
+   "type": "command",
+   "name": "release-notes",
+   "description": null,
+   "plugin": "docs-writer",
+   "author": "Docs Team",
+   "updated": "2026-12-18",
+   "keywords": [
+    "documentation",
+    "markdown"
+   ],
+   "body": "Group the merged changes into features, fixes, and breaking changes.",
+   "url": "plugins/docs-writer/command/release-notes/",
+   "sourcePath": "plugins/docs-writer/commands/release-notes.md"
+  }
+ ],
+ "changelog": [
+  {
+   "name": "quality-tools",
+   "date": "2026-12-20",
+   "items": [
+    "The review now checks error handling.",
+    "Formatting runs after every edit."
+   ]
+  },
+  {
+   "name": "docs-writer",
+   "date": "2026-12-18",
+   "items": [
+    "Added the release-notes command."
+   ]
+  },
+  {
+   "name": "Marketplace",
+   "date": "2026-12-15",
+   "items": [
+    "Opened the marketplace to the whole team."
+   ]
+  },
+  {
+   "name": "data-tools",
+   "date": "2026-12-10",
+   "items": [
+    "Added the explain-query skill."
+   ]
+  },
+  {
+   "name": "frontend-kit",
+   "date": "2026-12-02",
+   "items": [
+    "First release."
+   ]
+  }
+ ]
+}</script>
+<script>
+const REPO = 'https://github.com/CJ-N-a/cj-ai-marketpalce';
+const MARKETPLACE = 'cj-ai-marketplace';
+const ADD = 'claude plugin marketplace add CJ-N-a/cj-ai-marketpalce';
+const TYPES = { plugin: 'Plugins', skill: 'Skills', agent: 'Agents', command: 'Commands', hook: 'Hooks', mcp: 'MCP servers' };
+const SINGULAR = { plugin: 'Plugin', skill: 'Skill', agent: 'Agent', command: 'Command', hook: 'Hook', mcp: 'MCP server' };
+const catalog = location.search === '?empty'
+  ? { plugins: [], records: [], changelog: [] }
+  : JSON.parse(document.getElementById('catalog').textContent);
+
+const $ = (id) => document.getElementById(id);
+const main = $('main');
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const install = (plugin) => `claude plugin install ${plugin}@${MARKETPLACE}`;
+const pluginById = (id) => catalog.plugins.find((plugin) => plugin.record.id === id);
+const link = (url) => `#/${url}`;
+// The sample plugins are not in the repository, so source links open its front page.
+const source = () => `<a href="${REPO}">View source on GitHub</a>`;
+
+/* ---------- Search ---------- */
+const STOP = new Set('a an and are can do for find from help how i in is it me my need of on or please show some that the to want we what which with you'.split(' '));
+const WEIGHTS = { name: 10, keywords: 5, description: 4, plugin: 2, type: 1, body: 1 };
+const words = (text) => String(text ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const indexed = catalog.records.map((record) => ({
+  record,
+  fields: Object.fromEntries(Object.keys(WEIGHTS).map((field) => [field, words([record[field]].flat().join(' '))])),
+}));
+
+// One missing, extra, wrong or swapped letter.
+function oneTypo(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let start = 0;
+  while (start < a.length && a[start] === b[start]) start++;
+  const x = a.slice(start), y = b.slice(start);
+  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1)
+    || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+const quality = (term, word) => word === term ? 1 : word.startsWith(term) ? 0.7 : term.length > 4 && oneTypo(term, word) ? 0.5 : 0;
+
+function queryTerms(query) {
+  const all = words(query), useful = all.filter((word) => !STOP.has(word));
+  return useful.length ? useful : all;
+}
+function search(query) {
+  const terms = queryTerms(query);
+  if (!terms.length) return catalog.records
+    .toSorted((a, b) => (b.type === 'plugin') - (a.type === 'plugin') || a.name.localeCompare(b.name));
+  return indexed.map(({ record, fields }) => {
+    const scores = terms.map((term) => Object.entries(WEIGHTS).reduce((sum, [field, weight]) =>
+      sum + weight * Math.max(0, ...fields[field].map((word) => quality(term, word))), 0));
+    return { record, matched: scores.filter(Boolean).length, score: scores.reduce((a, b) => a + b, 0) };
+  }).filter((hit) => hit.matched)
+    .sort((a, b) => b.matched - a.matched || b.score - a.score || a.record.name.localeCompare(b.record.name))
+    .map((hit) => hit.record);
+}
+// The part of the body that explains a match the card would not show otherwise.
+function fragment(record, query) {
+  const terms = queryTerms(query);
+  const hits = (text) => words(text).some((word) => terms.some((term) => quality(term, word)));
+  if (!terms.length || hits([record.name, record.description, record.plugin, record.type, ...record.keywords].join(' '))) return '';
+  const line = record.body.split('\n').find(hits);
+  if (!line) return '';
+  const parts = line.split(/([\p{L}\p{N}]+)/u);
+  const at = parts.findIndex(hits);
+  const from = Math.max(0, at - 14), to = at + 16;
+  const text = parts.slice(from, to).map((part) => hits(part) ? `<mark>${esc(part)}</mark>` : esc(part)).join('');
+  return `<p class="fragment">${from ? '…' : ''}${text}${to < parts.length ? '…' : ''}</p>`;
+}
+
+/* ---------- Pieces ---------- */
+const badge = (type) => `<span class="badge ${type}">${SINGULAR[type]}</span>`;
+const copyButton = (text, label = 'Copy', name = label) =>
+  `<button class="btn" data-copy="${esc(text)}" aria-label="${esc(name)}">${label}</button>`;
+const command = (text) => `<div class="cmd"><code>${esc(text)}</code>${copyButton(text, 'Copy', `Copy: ${text}`)}</div>`;
+const card = (record, query) => `<article class="card">
+  <div class="head">${badge(record.type)}<span class="small">${esc(record.updated)}</span></div>
+  <h2><a href="${link(record.url)}">${esc(record.name)}</a></h2>
+  <p class="desc">${esc(record.description ?? 'No description')}</p>
+  ${fragment(record, query)}
+  ${record.keywords.length ? `<p class="small mono">${record.keywords.slice(0, 3).map((word) => `#${esc(word)}`).join(' ')}</p>` : ''}
+  ${record.type === 'plugin' ? '' : `<p class="small">Part of <a href="${link(`plugins/${record.plugin}/`)}">${esc(record.plugin)}</a></p>`}
+  <footer>${copyButton(install(record.plugin), 'Copy install', `Copy install command for ${record.plugin}`)}
+  <a class="btn primary" href="${link(record.url)}" aria-label="Open ${esc(record.name)}">Open</a></footer>
+</article>`;
+const news = (entry) => {
+  const plugin = pluginById(entry.name);
+  const name = plugin ? `<a href="${link(plugin.record.url)}">${esc(plugin.record.name)}</a>` : esc(entry.name);
+  return `<div><div class="head"><strong>${name}</strong><span class="small">${esc(entry.date)}</span></div>
+    ${entry.items.map((item) => `<p class="dim">${esc(item)}</p>`).join('')}</div>`;
+};
+const installation = (plugin) => `<section><h2>Installation</h2>
+  <p class="dim">Installs the whole ${esc(plugin.name)} plugin. Run the first command once per computer.</p>
+  ${command(ADD)}${command(install(plugin.plugin))}</section>`;
+
+/* ---------- Pages: each returns [title, html, wide?] ---------- */
+function home() {
+  if (!catalog.records.length) return ['Catalog', `<div class="message"><h1 tabindex="-1">The catalog is empty</h1>
+    <p>Plugins appear here after they are merged into the main branch.</p>
+    <a class="btn primary" href="${REPO}#adding-a-plugin">How to add a plugin</a></div>`];
+  const counts = Map.groupBy(catalog.plugins.flatMap((plugin) => plugin.record.keywords), (word) => word);
+  const popular = [...counts].sort((a, b) => b[1].length - a[1].length).slice(0, 7).map(([word]) => word);
+  const typeChip = (type, label, count) =>
+    `<a class="chip" href="#/?type=${type}"><span class="dot ${type}"></span>${label} <span class="small">${count}</span></a>`;
+  return ['Catalog', `<div class="hero"><h1 tabindex="-1">Find the right tool for Claude Code</h1>
+    <p>Search the team's plugins, skills, and agents, then copy the install command.</p>
+    <form role="search"><input type="search" id="hero-q" aria-label="Describe what you need" placeholder="I need a skill for code review" autocomplete="off"></form>
+    ${popular.length ? `<div class="chips">${popular.map((word) => `<a class="chip" href="#/?q=${encodeURIComponent(word)}">${esc(word)}</a>`).join('')}</div>` : ''}</div>
+    <section><h2>Browse by type</h2><div class="chips">${typeChip('all', 'All', catalog.records.length)}
+    ${Object.entries(TYPES).map(([type, label]) => typeChip(type, label, catalog.records.filter((r) => r.type === type).length)).join('')}</div></section>
+    <section><div class="head"><h2>What's new</h2><a href="#/whats-new/">All updates</a></div>
+    <div class="panel rows">${catalog.changelog.slice(0, 4).map(news).join('')}</div></section>`];
+}
+function results(query, types) {
+  const found = search(query);
+  const shown = types.length ? found.filter((record) => types.includes(record.type)) : found;
+  const count = `${shown.length} ${shown.length === 1 ? 'artifact' : 'artifacts'}`;
+  const option = (type, label, amount, on) =>
+    `<button data-type="${type}" aria-pressed="${on}"><span class="dot ${type}"></span>${label}<span class="small">${amount}</span></button>`;
+  const heading = query ? `Results for “${esc(query)}”` : 'Browse the catalog';
+  return ['Search', `<div class="results"><div class="filter" role="group" aria-label="Filter by type">
+    ${option('all', 'All', found.length, !types.length)}
+    ${Object.entries(TYPES).map(([type, label]) => option(type, label, found.filter((r) => r.type === type).length, types.includes(type))).join('')}</div>
+    <div>${shown.length ? `<h1 tabindex="-1">${heading}</h1><p class="dim">${count}</p>
+      <div class="grid">${shown.map((record) => card(record, query)).join('')}</div>`
+    : `<div class="message"><h1 tabindex="-1">${query ? `Nothing found for “${esc(query)}”` : 'Nothing here yet'}</h1>
+      <p>Try other words or remove the filter.</p><a class="btn" href="#/?type=all">Clear search and filter</a></div>`}</div></div>`, true, count];
+}
+function access({ access: { hooks, mcpServers, scripts }, artifacts }) {
+  const events = [...Map.groupBy(hooks, (hook) => hook.event)];
+  const tools = artifacts.filter((artifact) => artifact.tools.length);
+  const names = (label, list) => list.length ? `<div class="small">${label}: ${list.map((name) => `<code>${esc(name)}</code>`).join(', ')}</div>` : '';
+  const block = (type, label, html) => html ? `<div><h3>${type ? `<span class="dot ${type}"></span>` : ''}${label}</h3>${html}</div>` : '';
+  const html = block('hook', 'Hooks', events.map(([event, list]) => `<div class="entry" id="hook-${esc(event.toLowerCase())}"><strong>${esc(event)}</strong>
+      ${list.map((hook) => `<div>${hook.matcher ? `${esc(hook.matcher)}: ` : ''}<code>${esc(hook.action)}</code></div>`).join('')}</div>`).join(''))
+    + block('mcp', 'MCP servers', mcpServers.map((server) => `<div class="entry" id="mcp-${esc(server.name.toLowerCase())}"><strong>${esc(server.name)}</strong> <span class="small">${esc(server.transport)}</span>
+      <div><code>${esc(server.target)}</code></div>${names('Environment variables', server.env)}${names('Headers', server.headers)}</div>`).join(''))
+    + block('', 'Scripts', scripts.map((path) => `<div><code>${esc(path.split('/').slice(2).join('/'))}</code></div>`).join(''))
+    + block('', 'Tools', tools.map((artifact) => `<div>${esc(artifact.record.name)}: ${artifact.tools.map((tool) => `<code>${esc(tool)}</code>`).join(', ')}</div>`).join(''));
+  return `<section id="access"><h2>What this plugin can access</h2><div class="panel access rows">${html || '<p>Nothing declared</p>'}
+    <p class="small">Taken from the plugin's files. This is not a security guarantee.</p></div></section>`;
+}
+function pluginPage(plugin) {
+  const { record, artifacts } = plugin;
+  const group = (type) => {
+    const list = artifacts.filter((artifact) => artifact.record.type === type);
+    return list.length ? `<h3><span class="dot ${type}"></span>${TYPES[type]}</h3><div class="items">${list.map((artifact) =>
+      `<a class="item" href="${link(artifact.record.url)}"><strong>${esc(artifact.record.name)}</strong>
+      ${artifact.invocation ? `<code>${esc(artifact.invocation)}</code>` : ''}<span>${esc(artifact.record.description ?? 'No description')}</span></a>`).join('')}</div>` : '';
+  };
+  return [record.name, `<a href="#/?type=all">Back to the catalog</a>
+    <div class="title"><h1 tabindex="-1">${esc(record.name)}</h1>${badge('plugin')}</div><p class="dim">${esc(record.description ?? 'No description')}</p>
+    <div class="meta">${record.author ? `<span>${esc(record.author)}</span>` : ''}<span>Updated ${esc(record.updated)}</span>${source()}</div>
+    ${installation(record)}
+    ${artifacts.length ? `<section><h2>Contents</h2>${['skill', 'agent', 'command'].map(group).join('')}</section>` : ''}
+    ${access(plugin)}
+    ${plugin.html ? `<section><h2>README</h2><div class="panel prose">${plugin.html}</div></section>` : ''}
+    ${plugin.changelog.length ? `<section><h2>Changelog</h2><div class="panel rows">${plugin.changelog.map(news).join('')}</div></section>` : ''}`];
+}
+function artifactPage(plugin, artifact) {
+  const { record } = artifact;
+  return [record.name, `<nav aria-label="Breadcrumbs"><a href="#/?type=all">Catalog</a> / <a href="${link(plugin.record.url)}">${esc(plugin.record.name)}</a></nav>
+    <div class="title"><h1 tabindex="-1">${esc(record.name)}</h1>${badge(record.type)}${artifact.manualOnly ? '<span class="small">Manual only</span>' : ''}</div>
+    <p class="dim">${esc(record.description ?? 'No description')}</p><div class="meta">${source()}<a href="${link(`${plugin.record.url}#access`)}">What this plugin can access</a></div>
+    <section><h2>How to use it</h2>${artifact.invocation ? command(artifact.invocation) : '<p class="dim">Used automatically by Claude</p>'}</section>
+    ${artifact.tools.length ? `<section><h2>Tools</h2><p>${artifact.tools.map((tool) => `<code>${esc(tool)}</code>`).join(', ')}</p></section>` : ''}
+    ${installation(plugin.record)}
+    <section><h2>Full text</h2><div class="panel prose">${artifact.html}</div></section>`];
+}
+const whatsNew = () => ["What's new", `<h1 tabindex="-1">What's new</h1><section class="panel rows">${catalog.changelog.map(news).join('') || '<p>No updates yet</p>'}</section>`];
+const gettingStarted = () => ['Getting started', `<h1 tabindex="-1">Getting started</h1><p class="dim">Run these commands in a terminal.</p><ol class="steps">
+  <li><h2>1. Add the marketplace</h2><p class="dim">You need to do this once per computer.</p>${command(ADD)}</li>
+  <li><h2>2. Install a plugin</h2><p class="dim">Copy the command from a plugin page. For example:</p>${command(install(catalog.plugins[0]?.record.id ?? 'example-plugin'))}</li>
+  <li><h2>3. Get updates</h2><p class="dim">The first command refreshes the plugin list. The second updates an installed plugin.</p>
+  ${command(`claude plugin marketplace update ${MARKETPLACE}`)}${command(`claude plugin update ${catalog.plugins[0]?.record.id ?? 'example-plugin'}@${MARKETPLACE}`)}</li></ol>`];
+const notFound = () => ['Page not found', `<div class="message"><h1 tabindex="-1">Page not found</h1><p>The plugin may have been renamed or removed.</p><a class="btn primary" href="#/">Search the catalog</a></div>`];
+
+/* ---------- Router ---------- */
+// The prototype keeps the page address after "#"; the real site uses normal addresses.
+function route() {
+  const [, address = '/', anchor] = location.hash.split('#');
+  const [path, params] = address.split('?');
+  const search = new URLSearchParams(params);
+  const type = search.get('type');
+  return { path: path || '/', anchor, query: search.get('q') ?? '', browsing: search.has('q') || Boolean(type),
+    types: (type ?? '').split(',').filter((name) => name in TYPES) };
+}
+function page({ path, query, types, browsing }) {
+  if (path === '/') return browsing && catalog.records.length ? results(query, types) : home();
+  if (path === '/whats-new/') return whatsNew();
+  if (path === '/getting-started/') return gettingStarted();
+  const url = decodeURIComponent(path.slice(1));
+  for (const plugin of catalog.plugins) {
+    if (plugin.record.url === url) return pluginPage(plugin);
+    const artifact = plugin.artifacts.find((item) => item.record.url === url);
+    if (artifact) return artifactPage(plugin, artifact);
+  }
+  return notFound();
+}
+function render({ typing = false } = {}) {
+  const current = route();
+  const [title, html, wide = false, status = ''] = page(current);
+  main.innerHTML = html;
+  main.className = wide ? 'wide' : '';
+  document.title = `${title} · CJ AI Marketplace`;
+  $('live').textContent = status;
+  $('top-search').hidden = Boolean($('hero-q'));
+  if (!typing) $('q').value = current.query;
+  return current;
+}
+function navigate() {
+  const { anchor } = render();
+  const target = anchor && $(anchor);
+  if (target) { target.classList.add('target'); target.scrollIntoView({ block: 'start' }); return; }
+  scrollTo(0, 0);
+  main.querySelector('h1')?.focus({ preventScroll: true });
+}
+function go(query, types) {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set('q', query.trim());
+  params.set('type', types.join(',') || 'all');
+  if (query.trim() && !types.length) params.delete('type');
+  return `#/?${params}`;
+}
+
+/* ---------- Events ---------- */
+let timer;
+document.addEventListener('input', ({ target }) => {
+  if (target.id !== 'q' && target.id !== 'hero-q') return;
+  clearTimeout(timer);
+  if (target.id === 'hero-q') {
+    // The results replace the welcome screen, so typing continues in the header field.
+    if (!target.value.trim()) return;
+    history.pushState(null, '', go(target.value, []));
+    $('q').value = target.value;
+    render({ typing: true });
+    $('q').focus();
+  } else if (route().path === '/') {
+    timer = setTimeout(() => {
+      history.replaceState(null, '', go(target.value, route().types));
+      render({ typing: true });
+    }, 120);
+  }
+});
+document.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearTimeout(timer);
+  const input = event.target.querySelector('input');
+  const { path, types } = route();
+  if (input.value.trim()) location.hash = go(input.value, path === '/' ? types : []);
+});
+document.addEventListener('click', async ({ target }) => {
+  const type = target.closest('[data-type]')?.dataset.type;
+  if (type) {
+    const { types } = route();
+    const next = type === 'all' ? [] : types.includes(type) ? types.filter((item) => item !== type) : [...types, type];
+    history.replaceState(null, '', go($('q').value, next));
+    render({ typing: true });
+    main.querySelector(`[data-type="${type}"]`)?.focus();
+  }
+  const copy = target.closest('[data-copy]');
+  if (copy) toast(await copyText(copy.dataset.copy) ? 'Copied' : 'Could not copy. Select the command and copy it manually.');
+});
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 2500);
+}
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('theme').textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+}
+$('theme').addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(theme);
+  try { localStorage.setItem('theme', theme); } catch { /* Storage may be blocked. */ }
+});
+let saved;
+try { saved = localStorage.getItem('theme'); } catch { /* Storage may be blocked. */ }
+setTheme(saved === 'light' ? 'light' : 'dark');
+addEventListener('hashchange', navigate);
+addEventListener('popstate', () => render());
+navigate();
+</script>
+</body>
+</html>

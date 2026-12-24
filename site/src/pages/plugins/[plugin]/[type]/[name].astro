@@ -1,0 +1,44 @@
+---
+import { catalog } from '../../../../catalog/current.ts';
+import { renderMarkdown } from '../../../../catalog/html.ts';
+import { slug } from '../../../../catalog/slug.ts';
+import type { Artifact, Plugin } from '../../../../catalog/types.ts';
+import Command from '../../../../components/Command.astro';
+import Installation from '../../../../components/Installation.astro';
+import Layout from '../../../../components/Layout.astro';
+import { link, sourceLink, TYPES } from '../../../../site.ts';
+
+export const getStaticPaths = () =>
+  catalog.plugins.flatMap((plugin) => plugin.artifacts.map((artifact) => ({
+    params: { plugin: plugin.record.id, type: artifact.record.type, name: slug(artifact.record.name) },
+    props: { plugin, artifact },
+  })));
+
+const { plugin, artifact } = Astro.props as { plugin: Plugin; artifact: Artifact };
+const { record, invocation, manualOnly, tools } = artifact;
+---
+<Layout title={record.name}>
+  <nav aria-label="Breadcrumbs">
+    <a href={link('?type=all')}>Catalog</a> / <a href={link(plugin.record.url)}>{plugin.record.name}</a>
+  </nav>
+  <div class="title">
+    <h1>{record.name}</h1>
+    <span class={`badge ${record.type}`}>{TYPES[record.type].one}</span>
+    {manualOnly && <span class="small">Manual only</span>}
+  </div>
+  <p class="dim">{record.description ?? 'No description'}</p>
+  <div class="meta">
+    <a href={sourceLink(record.sourcePath)}>View source on GitHub</a>
+    <a href={link(`${plugin.record.url}#access`)}>What this plugin can access</a>
+  </div>
+  <section>
+    <h2>How to use it</h2>
+    {invocation ? <Command text={invocation} /> : <p class="dim">Used automatically by Claude</p>}
+  </section>
+  {tools.length > 0 && <section><h2>Tools</h2><p><code>{tools.join(', ')}</code></p></section>}
+  <Installation plugin={plugin.record} />
+  <section>
+    <h2>Full text</h2>
+    <div class="panel prose" set:html={renderMarkdown(artifact.markdown, record.sourcePath)} />
+  </section>
+</Layout>

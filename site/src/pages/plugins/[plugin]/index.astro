@@ -1,0 +1,57 @@
+---
+import { catalog } from '../../../catalog/current.ts';
+import { renderMarkdown } from '../../../catalog/html.ts';
+import type { Plugin } from '../../../catalog/types.ts';
+import Access from '../../../components/Access.astro';
+import Installation from '../../../components/Installation.astro';
+import Layout from '../../../components/Layout.astro';
+import News from '../../../components/News.astro';
+import { link, sourceLink, TYPES } from '../../../site.ts';
+
+export const getStaticPaths = () =>
+  catalog.plugins.map((plugin) => ({ params: { plugin: plugin.record.id }, props: { plugin } }));
+
+const { plugin } = Astro.props as { plugin: Plugin };
+const { record, artifacts, readme, changelog } = plugin;
+const groups = (['skill', 'agent', 'command'] as const)
+  .map((type) => ({ type, items: artifacts.filter((artifact) => artifact.record.type === type) }))
+  .filter((group) => group.items.length);
+---
+<Layout title={record.name}>
+  <a href={link('?type=all')}>Back to the catalog</a>
+  <div class="title"><h1>{record.name}</h1><span class="badge plugin">Plugin</span></div>
+  <p class="dim">{record.description ?? 'No description'}</p>
+  <div class="meta">
+    {record.author && <span>{record.author}</span>}
+    {record.updated && <span>Updated {record.updated}</span>}
+    <a href={sourceLink(record.sourcePath)}>View source on GitHub</a>
+  </div>
+  <Installation plugin={record} />
+  {groups.length > 0 && (
+    <section>
+      <h2>Contents</h2>
+      {groups.map(({ type, items }) => (
+        <>
+          <h3><span class={`dot ${type}`} />{TYPES[type].many}</h3>
+          <div class="items">
+            {items.map((artifact) => (
+              <a class="item" href={link(artifact.record.url)}>
+                <strong>{artifact.record.name}</strong>
+                {artifact.invocation && <code>{artifact.invocation}</code>}
+                <span>{artifact.record.description ?? 'No description'}</span>
+              </a>
+            ))}
+          </div>
+        </>
+      ))}
+    </section>
+  )}
+  <Access plugin={plugin} />
+  {readme && (
+    <section>
+      <h2>README</h2>
+      <div class="panel prose" set:html={renderMarkdown(readme, `${record.sourcePath}/README.md`)} />
+    </section>
+  )}
+  {changelog.length > 0 && <section><h2>Changelog</h2><News entries={changelog} /></section>}
+</Layout>

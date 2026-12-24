@@ -1,0 +1,31 @@
+---
+import { catalog } from '../catalog/current.ts';
+import Command from '../components/Command.astro';
+import Layout from '../components/Layout.astro';
+import { ADD_COMMAND, installCommand } from '../site.ts';
+
+const { marketplace } = catalog;
+const plugin = catalog.plugins[0]?.record.id ?? 'plugin-name';
+---
+<Layout title="Getting started">
+  <h1>Getting started</h1>
+  <p class="dim">Run these commands in a terminal.</p>
+  <ol class="steps">
+    <li>
+      <h2>1. Add the marketplace</h2>
+      <p class="dim">You need to do this once per computer.</p>
+      <Command text={ADD_COMMAND} />
+    </li>
+    <li>
+      <h2>2. Install a plugin</h2>
+      <p class="dim">Copy the command from a plugin page. For example:</p>
+      <Command text={installCommand(plugin, marketplace)} />
+    </li>
+    <li>
+      <h2>3. Get updates</h2>
+      <p class="dim">The first command refreshes the plugin list. The second updates an installed plugin.</p>
+      <Command text={`claude plugin marketplace update ${marketplace}`} />
+      <Command text={`claude plugin update ${plugin}@${marketplace}`} />
+    </li>
+  </ol>
+</Layout>

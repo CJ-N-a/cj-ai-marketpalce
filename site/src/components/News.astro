@@ -1,0 +1,22 @@
+---
+import { catalog } from '../catalog/current.ts';
+import type { ChangelogEntry } from '../catalog/types.ts';
+import { link } from '../site.ts';
+
+const { entries } = Astro.props as { entries: ChangelogEntry[] };
+const pluginOf = (entry: ChangelogEntry) => catalog.plugins.find((plugin) => plugin.record.id === entry.name)?.record;
+---
+<div class="panel rows">
+  {entries.map((entry) => {
+    const plugin = pluginOf(entry);
+    return (
+      <div>
+        <div class="head">
+          <strong>{plugin ? <a href={link(plugin.url)}>{plugin.name}</a> : entry.name}</strong>
+          <span class="small">{entry.date}</span>
+        </div>
+        {entry.items.map((item) => <p class="dim">{item}</p>)}
+      </div>
+    );
+  })}
+</div>

@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server.js",
+        "--read-only"
+      ],
+      "env": {
+        "DATABASE_URL": "fixture-env-value"
+      }
+    },
+    "metrics": {
+      "type": "http",
+      "url": "https://fixture-user:fixture-password@metrics.example.com/mcp?key=fixture-query-value",
+      "headers": {
+        "Authorization": "fixture-header-value"
+      }
+    }
+  }
+}
