@@ -1,0 +1,12 @@
+{
+  "name": "cj-ai-marketplace",
+  "description": "Claude Code plugins for the CJ team",
+  "owner": { "name": "CJ" },
+  "plugins": [
+    {
+      "name": "example-plugin",
+      "source": "./plugins/example-plugin",
+      "description": "Starter template for checking installation; replace it with your own plugin"
+    }
+  ]
+}

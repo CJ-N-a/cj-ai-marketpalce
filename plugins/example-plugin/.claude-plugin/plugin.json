@@ -1,0 +1,5 @@
+{
+  "name": "example-plugin",
+  "description": "Starter template for checking installation; replace it with your own plugin",
+  "author": { "name": "CJ" }
+}
