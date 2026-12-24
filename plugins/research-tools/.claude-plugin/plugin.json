@@ -1,0 +1,8 @@
+{
+  "name": "research-tools",
+  "displayName": "Research Tools",
+  "version": "1.0.0",
+  "description": "Read-only research agent that answers questions about a codebase or external documentation with evidence",
+  "author": { "name": "CJ" },
+  "license": "MIT"
+}

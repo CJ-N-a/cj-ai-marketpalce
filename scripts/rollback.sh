@@ -62,6 +62,30 @@ main() {
 
   git rm -rq -- "$dir"
   git checkout -q "$target" -- "$dir"
+  # A versioned plugin reaches users only with a higher version, so the old number cannot come back.
+  node -e '
+    const fs = require("fs");
+    const { execFileSync } = require("child_process");
+    const [base, dir, date, commit] = process.argv.slice(1);
+    const show = (path) => execFileSync("git", ["show", `${base}:${dir}/${path}`], { encoding: "utf8" });
+    const { version } = JSON.parse(show(".claude-plugin/plugin.json"));
+    if (!version) process.exit();
+    const [major, minor, patch] = version.split(".").map(Number);
+    const next = `${major}.${minor}.${patch + 1}`;
+    const manifest = `${dir}/.claude-plugin/plugin.json`;
+    const text = fs.readFileSync(manifest, "utf8");
+    const old = JSON.parse(text).version;
+    fs.writeFileSync(manifest, old
+      ? text.replace(/("version"\s*:\s*")[^"]+/, `$1${next}`)
+      : text.replace(/("name"\s*:\s*"[^"]+",)/, `$1\n  "version": "${next}",`));
+    if (old && Number(old.split(".")[0]) !== major) {
+      console.error(`Warning: the content is from ${old}, but the new version is ${next}. Check the plugins that depend on it.`);
+    }
+    const log = show("CHANGELOG.md");
+    const at = log.search(/^## /m);
+    const entry = `## ${next}, ${date}\n\n- Rolled back to the state in ${commit}.\n\n`;
+    fs.writeFileSync(`${dir}/CHANGELOG.md`, at < 0 ? `${log.trimEnd()}\n\n${entry}` : log.slice(0, at) + entry + log.slice(at));
+  ' "$base" "$dir" "$(date +%Y-%m-%d)" "$short"
   node -e '
     const fs = require("fs");
     const [plugin, date, commit] = process.argv.slice(1);

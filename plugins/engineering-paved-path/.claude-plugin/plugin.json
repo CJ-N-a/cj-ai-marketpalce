@@ -1,0 +1,8 @@
+{
+  "name": "engineering-paved-path",
+  "displayName": "Engineering Paved Path",
+  "version": "1.0.0",
+  "description": "Engineering skills for React, Next.js, Fastify, architecture, testing, security, and diagrams",
+  "author": { "name": "CJ" },
+  "license": "MIT"
+}

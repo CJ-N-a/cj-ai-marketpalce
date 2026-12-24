@@ -8,7 +8,7 @@ Browse and search the plugins: <https://cj-n-a.github.io/cj-ai-marketpalce/>
 
 ```bash
 claude plugin marketplace add CJ-N-a/cj-ai-marketpalce
-claude plugin install example-plugin@cj-ai-marketplace
+claude plugin install sdd-engineering@cj-ai-marketplace
 ```
 
 If the repository is private, first set up an SSH key or run `gh auth login` and `gh auth setup-git`.
@@ -19,12 +19,12 @@ Auto-update is off by default. Turn it on in `/plugin` → **Marketplaces**, or 
 
 ```bash
 claude plugin marketplace update cj-ai-marketplace
-claude plugin update example-plugin@cj-ai-marketplace
+claude plugin update sdd-engineering@cj-ai-marketplace
 ```
 
 ## Releases and rollback
 
-There is no separate release step: once a PR is merged into `main`, users receive it on their next update.
+There is no separate release step: once a PR is merged into `main`, users receive it on their next update. A plugin with a `version` is updated only if the version increased; `check.sh` reminds you.
 
 To roll back one plugin without touching the others:
 
@@ -39,7 +39,13 @@ The script creates a branch with a new commit and runs the checks, but does not 
 
 | Plugin | Purpose |
 | --- | --- |
+| [sdd-engineering](plugins/sdd-engineering) | Spec Driven Development: specify, plan, implement, and verify a change |
+| [engineering-paved-path](plugins/engineering-paved-path) | Skills for React, Next.js, Fastify, architecture, testing, security, and diagrams |
+| [research-tools](plugins/research-tools) | Read-only research agent |
+| [architecture-review](plugins/architecture-review) | Read-only architecture review agent |
 | [example-plugin](plugins/example-plugin) | Template for checking installation |
+
+`sdd-engineering` installs the three plugins below it. They also work on their own.
 
 ## Catalog site
 
@@ -49,5 +55,5 @@ The site lives in [`site/`](site) and is published to GitHub Pages after each me
 
 1. Create `plugins/<name>/`, using `example-plugin` as a model.
 2. Add an entry to `.claude-plugin/marketplace.json` and a row to the table above.
-3. Run `./scripts/check.sh` (requires Claude Code and Node.js).
+3. Run `./scripts/check.sh` (requires Claude Code, Node.js, and Python 3).
 4. Add an entry to `CHANGELOG.md` and open a PR.

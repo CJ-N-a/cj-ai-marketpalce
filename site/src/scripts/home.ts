@@ -2,7 +2,8 @@
 import type { ArtifactType, IndexRecord } from '../catalog/types.ts';
 import { createSearch, type Search } from '../search/search.ts';
 import { renderResults } from '../search/view.ts';
-import { link, SITE_NAME, TYPE_NAMES } from '../site.ts';
+import { link, TYPE_NAMES } from '../site.ts';
+import { t } from '../translations.ts';
 
 const TYPING_DELAY = 120;
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -36,10 +37,10 @@ function address(query: string, types: ArtifactType[]): string {
 function render(): void {
   const { query, types, active } = readAddress();
   document.documentElement.dataset.view = active ? 'results' : 'welcome';
-  document.title = active ? `${query || 'Browse'} · ${SITE_NAME}` : welcomeTitle;
+  document.title = active ? `${query || t.results.pageTitle} · ${t.siteName}` : welcomeTitle;
   if (!active) return;
   if (!index) {
-    results.innerHTML = `<p class="dim">${failed ? 'Search could not be loaded. Reload the page to try again.' : 'Loading…'}</p>`;
+    results.innerHTML = `<p class="dim">${failed ? t.results.failed : t.results.loading}</p>`;
     return;
   }
   const { html, status } = renderResults({

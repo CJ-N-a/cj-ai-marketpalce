@@ -1,5 +1,5 @@
 // Runs on every page: copy buttons and the theme switch.
-export {};
+import { t } from '../translations.ts';
 
 const toast = document.getElementById('toast')!;
 const themeButton = document.getElementById('theme')!;
@@ -16,15 +16,15 @@ document.addEventListener('click', async (event) => {
   if (!button) return;
   try {
     await navigator.clipboard.writeText(button.dataset.copy!);
-    showToast('Copied');
+    showToast(t.copy.done);
   } catch {
-    showToast('Could not copy. Select the command and copy it manually.');
+    showToast(t.copy.failed);
   }
 });
 
 // The saved theme is applied in <head>, before the page is drawn.
 const root = document.documentElement;
-const labelTheme = () => { themeButton.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'; };
+const labelTheme = () => { themeButton.textContent = root.dataset.theme === 'dark' ? t.header.lightTheme : t.header.darkTheme; };
 themeButton.addEventListener('click', () => {
   const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.dataset.theme = theme;

@@ -2,33 +2,34 @@
 import { catalog } from '../catalog/current.ts';
 import Layout from '../components/Layout.astro';
 import News from '../components/News.astro';
-import { link, REPOSITORY_URL, TYPES, TYPE_NAMES } from '../site.ts';
+import { link, REPOSITORY_URL, TYPE_NAMES } from '../site.ts';
+import { t } from '../translations.ts';
 
 const { plugins, records, changelog } = catalog;
 const byKeyword = Map.groupBy(plugins.flatMap((plugin) => plugin.record.keywords), (word) => word);
 const popular = [...byKeyword].sort((a, b) => b[1].length - a[1].length).slice(0, 7).map(([word]) => word);
 const types = [
-  { type: 'all', label: 'All', count: records.length },
+  { type: 'all', label: t.results.all, count: records.length },
   ...TYPE_NAMES.map((type) => ({
-    type, label: TYPES[type].many, count: records.filter((record) => record.type === type).length,
+    type, label: t.types[type].many, count: records.filter((record) => record.type === type).length,
   })),
 ].filter(({ count }) => count > 0);
 ---
 <Layout home={plugins.length > 0}>
   {plugins.length === 0 ? (
     <div class="message">
-      <h1>The catalog is empty</h1>
-      <p>Plugins appear here after they are merged into the main branch.</p>
-      <a class="btn primary" href={`${REPOSITORY_URL}#adding-a-plugin`}>How to add a plugin</a>
+      <h1>{t.home.emptyTitle}</h1>
+      <p>{t.home.emptyText}</p>
+      <a class="btn primary" href={`${REPOSITORY_URL}#adding-a-plugin`}>{t.home.emptyAction}</a>
     </div>
   ) : (
     <>
       <div id="welcome">
         <div class="hero">
-          <h1>Find the right tool for Claude Code</h1>
-          <p>Search the team's plugins, skills, and agents, then copy the install command.</p>
+          <h1>{t.home.title}</h1>
+          <p>{t.home.intro}</p>
           <form role="search" action={link()}>
-            <input type="search" id="hero-q" name="q" aria-label="Describe what you need" placeholder="Describe what you need" autocomplete="off" />
+            <input type="search" id="hero-q" name="q" aria-label={t.home.search} placeholder={t.home.search} autocomplete="off" />
           </form>
           {popular.length > 0 && (
             <div class="chips">
@@ -38,13 +39,13 @@ const types = [
         </div>
         <noscript>
           <section>
-            <h2>All plugins</h2>
-            <p class="dim">Search needs JavaScript. You can still open every plugin from here.</p>
-            <ul>{plugins.map(({ record }) => <li><a href={link(record.url)}>{record.name}</a>: {record.description ?? 'No description'}</li>)}</ul>
+            <h2>{t.home.allPlugins}</h2>
+            <p class="dim">{t.home.noScript}</p>
+            <ul>{plugins.map(({ record }) => <li><a href={link(record.url)}>{record.name}</a>: {record.description ?? t.common.noDescription}</li>)}</ul>
           </section>
         </noscript>
         <section>
-          <h2>Browse by type</h2>
+          <h2>{t.home.browseByType}</h2>
           <div class="chips">
             {types.map(({ type, label, count }) => (
               <a class="chip" href={link(`?type=${type}`)}><span class={`dot ${type}`} />{label} <span class="small">{count}</span></a>
@@ -53,7 +54,7 @@ const types = [
         </section>
         {changelog.length > 0 && (
           <section>
-            <div class="head"><h2>What's new</h2><a href={link('whats-new/')}>All updates</a></div>
+            <div class="head"><h2>{t.common.whatsNew}</h2><a href={link('whats-new/')}>{t.home.allUpdates}</a></div>
             <News entries={changelog.slice(0, 4)} />
           </section>
         )}

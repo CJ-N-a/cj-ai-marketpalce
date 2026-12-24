@@ -6,7 +6,8 @@ import type { Artifact, Plugin } from '../../../../catalog/types.ts';
 import Command from '../../../../components/Command.astro';
 import Installation from '../../../../components/Installation.astro';
 import Layout from '../../../../components/Layout.astro';
-import { link, sourceLink, TYPES } from '../../../../site.ts';
+import { link, sourceLink } from '../../../../site.ts';
+import { t } from '../../../../translations.ts';
 
 export const getStaticPaths = () =>
   catalog.plugins.flatMap((plugin) => plugin.artifacts.map((artifact) => ({
@@ -18,27 +19,27 @@ const { plugin, artifact } = Astro.props as { plugin: Plugin; artifact: Artifact
 const { record, invocation, manualOnly, tools } = artifact;
 ---
 <Layout title={record.name}>
-  <nav aria-label="Breadcrumbs">
-    <a href={link('?type=all')}>Catalog</a> / <a href={link(plugin.record.url)}>{plugin.record.name}</a>
+  <nav aria-label={t.artifact.breadcrumbs}>
+    <a href={link('?type=all')}>{t.artifact.catalog}</a> / <a href={link(plugin.record.url)}>{plugin.record.name}</a>
   </nav>
   <div class="title">
     <h1>{record.name}</h1>
-    <span class={`badge ${record.type}`}>{TYPES[record.type].one}</span>
-    {manualOnly && <span class="small">Manual only</span>}
+    <span class={`badge ${record.type}`}>{t.types[record.type].one}</span>
+    {manualOnly && <span class="small">{t.artifact.manualOnly}</span>}
   </div>
-  <p class="dim">{record.description ?? 'No description'}</p>
+  <p class="dim">{record.description ?? t.common.noDescription}</p>
   <div class="meta">
-    <a href={sourceLink(record.sourcePath)}>View source on GitHub</a>
-    <a href={link(`${plugin.record.url}#access`)}>What this plugin can access</a>
+    <a href={sourceLink(record.sourcePath)}>{t.common.viewSource}</a>
+    <a href={link(`${plugin.record.url}#access`)}>{t.common.access}</a>
   </div>
   <section>
-    <h2>How to use it</h2>
-    {invocation ? <Command text={invocation} /> : <p class="dim">Used automatically by Claude</p>}
+    <h2>{t.artifact.howToUse}</h2>
+    {invocation ? <Command text={invocation} /> : <p class="dim">{t.artifact.automatic}</p>}
   </section>
-  {tools.length > 0 && <section><h2>Tools</h2><p><code>{tools.join(', ')}</code></p></section>}
+  {tools.length > 0 && <section><h2>{t.common.tools}</h2><p><code>{tools.join(', ')}</code></p></section>}
   <Installation plugin={plugin.record} />
   <section>
-    <h2>Full text</h2>
+    <h2>{t.artifact.fullText}</h2>
     <div class="panel prose" set:html={renderMarkdown(artifact.markdown, record.sourcePath)} />
   </section>
 </Layout>
