@@ -2,6 +2,10 @@
 
 Add new entries at the top, with the plugin name and date.
 
+## Marketplace, 2026-12-24
+
+- The `retro-writes-ledger` eval no longer fails when the retrospective reports a real `git` error from the eval sandbox.
+
 ## sdd-engineering, 2026-12-24
 
 - Version 1.0.0: agents `spec-creator`, `implementation-planner`, `implementer`, and `plan-verifier`, and skills `run-plan` and `workflow-retro`.
