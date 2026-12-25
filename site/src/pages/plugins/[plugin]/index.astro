@@ -24,6 +24,7 @@ const groups = (['skill', 'agent', 'command'] as const)
   <p class="dim">{record.description ?? t.common.noDescription}</p>
   <div class="meta">
     {record.author && <span>{record.author}</span>}
+    {record.version && <span>{t.plugin.version(record.version)}</span>}
     {record.updated && <span>{t.plugin.updated(record.updated)}</span>}
     <a href={sourceLink(record.sourcePath)}>{t.common.viewSource}</a>
   </div>

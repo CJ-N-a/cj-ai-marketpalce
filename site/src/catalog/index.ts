@@ -84,6 +84,7 @@ function readPlugin(
     description: asString(entry.description) ?? asString(manifest.description),
     plugin: name,
     author: isObject(manifest.author) ? asString(manifest.author.name) : asString(manifest.author),
+    version: asString(manifest.version),
     updated,
     keywords: [...new Set([...asStrings(entry.keywords), ...asStrings(manifest.keywords)])],
     body: readme ? markdownToText(readme) : '',

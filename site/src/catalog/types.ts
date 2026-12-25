@@ -8,6 +8,8 @@ export interface IndexRecord {
   description: string | null;
   plugin: string;
   author: string | null;
+  /** Version of the plugin; null when the commit is its version. */
+  version: string | null;
   updated: string | null;
   keywords: string[];
   body: string;

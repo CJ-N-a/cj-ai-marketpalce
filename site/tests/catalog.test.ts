@@ -28,6 +28,7 @@ describe('index', () => {
       description: 'Reviews code changes for bugs, missing tests, and unclear naming.',
       plugin: 'quality-tools',
       author: 'Platform Team',
+      version: '2.3.1',
       updated: '2026-12-20',
       keywords: ['review', 'testing', 'git'],
       url: 'plugins/quality-tools/skill/code-review/',
@@ -40,6 +41,10 @@ describe('index', () => {
     expect(record('quality-tools/hook/pretooluse')?.description)
       .toBe('Bash: ${CLAUDE_PLUGIN_ROOT}/scripts/guard.sh; Write: Does this file contain a secret?');
     expect(record('data-tools/mcp/postgres')?.url).toBe('plugins/data-tools/#mcp-postgres');
+  });
+
+  test('has no version when plugin.json sets none', () => {
+    expect(record('docs-writer')?.version).toBeNull();
   });
 
   test('uses displayName for plugins', () => {

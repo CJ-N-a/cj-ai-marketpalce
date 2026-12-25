@@ -44,7 +44,8 @@ The only source is the repository at build time: the site shows only plugins tha
 | `mcp` | `.mcp.json`, or `mcpServers` in `plugin.json` | Server name | Transport and command or URL |
 
 - `author` comes from `plugin.json`. It is optional.
-- The updated date is the date of the last commit that touched the plugin directory. Plugins have no version numbers, so the site never shows one.
+- The updated date is the date of the last commit that touched the plugin directory.
+- `version` comes from `plugin.json`. The cards and the plugin page show it. A plugin without one shows only the updated date, because the commit is its version.
 - `What's new` is read from `CHANGELOG.md`: a `## <name>, <YYYY-MM-DD>` heading and the list under it. A heading in another format produces a build warning and is skipped.
 - `keywords` are merged from the catalog entry and `plugin.json`. They are optional, and a plugin's artifacts inherit them.
 - A missing `description` produces a build warning, and the card shows `No description`.
@@ -64,6 +65,7 @@ The only source is the repository at build time: the site shows only plugins tha
   "description": "…",
   "plugin": "example-plugin",
   "author": "CJ",
+  "version": null,
   "updated": "2026-12-23",
   "keywords": [],
   "body": "plain text without markup",

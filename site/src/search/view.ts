@@ -19,7 +19,7 @@ function card(record: IndexRecord, query: string, marketplace: string): string {
   const url = escape(link(record.url));
   const keywords = record.keywords.slice(0, 3).map((word) => `#${escape(word)}`).join(' ');
   return `<article class="card">
-    <div class="head"><span class="badge ${record.type}">${escape(t.types[record.type].one)}</span><span class="small">${record.updated ?? ''}</span></div>
+    <div class="head"><span class="badge ${record.type}">${escape(t.types[record.type].one)}</span><span class="small">${escape([record.version && `v${record.version}`, record.updated].filter(Boolean).join(' · '))}</span></div>
     <h2><a href="${url}">${name}</a></h2>
     <p class="desc">${escape(record.description ?? t.common.noDescription)}</p>
     ${fragment(record, query)}

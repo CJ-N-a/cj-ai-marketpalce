@@ -2,6 +2,10 @@
 
 Add new entries at the top, with the plugin name and date.
 
+## Marketplace, 2026-12-25
+
+- The catalog site shows the version of each plugin on its cards and its page.
+
 ## sdd-engineering, 2026-12-24
 
 - Version 1.1.0: `run-plan` records the plugin version in the run log, and `spec-creator` and `implementation-planner` run on Sonnet.
