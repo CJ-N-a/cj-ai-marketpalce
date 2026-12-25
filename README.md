@@ -22,6 +22,25 @@ claude plugin marketplace update cj-ai-marketplace
 claude plugin update sdd-engineering@cj-ai-marketplace
 ```
 
+## Channels
+
+| Channel | Branch | Contents |
+| --- | --- | --- |
+| Latest | `main` | Every release, as soon as it is merged |
+| Stable | `stable` | The last release that was tested in a real project, now `sdd-engineering` 1.0.0 |
+
+To move a project to the stable channel, or back to an earlier version, add the marketplace again with the branch name and update:
+
+```bash
+claude plugin marketplace add "https://github.com/CJ-N-a/cj-ai-marketpalce.git#stable" --scope project
+claude plugin marketplace update cj-ai-marketplace
+claude plugin update sdd-engineering@cj-ai-marketplace --scope project
+```
+
+For the latest channel, use the same commands without `#stable`. Restart Claude Code afterwards, and check the version with `claude plugin list --json`.
+
+Move `stable` forward only to a tested release, for example `git push origin "sdd-engineering--v1.1.0^{commit}:refs/heads/stable"`.
+
 ## Releases and rollback
 
 There is no separate release step: once a PR is merged into `main`, users receive it on their next update. A plugin with a `version` is updated only if the version increased; `check.sh` reminds you.

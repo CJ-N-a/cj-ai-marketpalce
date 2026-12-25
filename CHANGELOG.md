@@ -10,6 +10,7 @@ Add new entries at the top, with the plugin name and date.
 
 - Installation instructions and the catalog site use the HTTPS address of the marketplace. With the short form, Claude Code looks up dependency versions over SSH.
 - Added the eval `run-plan-records-version`.
+- Added the `stable` branch, a channel with the last tested release. The README explains how to switch.
 - Added `docs/COST-BASELINE.md`: the cost of a workflow on 1.0.0 and 1.1.0, with the quality gate.
 - The `plan-verifier-finds-gap` eval checks the rows of the report exactly instead of asking a judge model, which sometimes rejected a correct report.
 
