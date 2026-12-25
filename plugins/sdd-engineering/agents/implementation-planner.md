@@ -1,7 +1,7 @@
 ---
 name: implementation-planner
 description: Checks existing requirements and builds an Implementation Plan for a feature or change before any code is written, aligned with the project's modules and architecture rules. Does not write specifications. Use proactively when a task touches more than one file or package, or when the user asks for a plan. First returns a requirements check with clarifying questions, recommendations and the choice of multi-agent or single-agent execution; relay these to the user, then send the user's answers back to get the plan. Read-only except for the plan file.
-model: opus
+model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: NotebookEdit, Agent, Skill, WebSearch, WebFetch

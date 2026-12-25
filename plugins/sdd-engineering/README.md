@@ -5,7 +5,7 @@ Spec Driven Development for Claude Code: first agree on **what** to build, then 
 ## Installation
 
 ```bash
-claude plugin marketplace add CJ-N-a/cj-ai-marketpalce
+claude plugin marketplace add https://github.com/CJ-N-a/cj-ai-marketpalce.git
 claude plugin install sdd-engineering@cj-ai-marketplace
 ```
 
@@ -69,8 +69,8 @@ What each agent needs and returns:
 
 | Agent | Model | Give it | It returns |
 | --- | --- | --- | --- |
-| `spec-creator` | Opus | The idea and every design source: text, exported Figma frames, existing screens | Blocking questions, then the draft spec with open questions `Q1` and proposals `P1` |
-| `implementation-planner` | Opus | The path of the approved spec, or the task | A requirements check with questions, then the plan |
+| `spec-creator` | Sonnet | The idea and every design source: text, exported Figma frames, existing screens | Blocking questions, then the draft spec with open questions `Q1` and proposals `P1` |
+| `implementation-planner` | Sonnet | The path of the approved spec, or the task | A requirements check with questions, then the plan |
 | `implementer` | Sonnet | The plan and a work package, such as `WP-1`. `run-plan` does this | A report: steps, skills, check results, deviations |
 | `plan-verifier` | Sonnet | The plan. `run-plan` does this | One row per plan item and criterion: met, partial, missing, deviated, or skipped |
 
@@ -97,7 +97,7 @@ Both skills start only when you type them.
 specs/
   2026-12-24-order-export.md        the spec
   plans/
-    2026-12-24-order-export.md      the plan, with project inputs and a run log
+    2026-12-24-order-export.md      the plan, with project inputs and a run log that names the plugin version
 docs/retro/ledger.md                proposals from retrospectives
 ```
 
