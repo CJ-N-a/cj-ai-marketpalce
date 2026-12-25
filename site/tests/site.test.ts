@@ -48,6 +48,11 @@ test('every address in the search index opens a page or an anchor on it', () => 
   }
 });
 
+test('a plugin page shows the version only when the plugin has one', () => {
+  expect(read('plugins/quality-tools/index.html')).toContain('Version 2.3.1');
+  expect(read('plugins/docs-writer/index.html')).not.toMatch(/Version \d/);
+});
+
 test('every page is hidden from search engines and loads nothing from other domains', () => {
   for (const page of pages()) {
     expect(read(page), page).toContain('<meta name="robots" content="noindex">');

@@ -71,6 +71,7 @@ export const t = {
   },
   plugin: {
     back: 'Back to the catalog',
+    version: (version: string) => `Version ${version}`,
     updated: (date: string) => `Updated ${date}`,
     contents: 'Contents',
     readme: 'README',
